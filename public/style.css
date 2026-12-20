@@ -380,3 +380,6 @@ dialog.chart[open]{transition:transform .34s cubic-bezier(.32,.72,0,1)}
 #fields.sorting{-webkit-user-select:none;user-select:none}
 #fields.sorting .field:not(.drag){transition:transform .2s cubic-bezier(.23,1,.32,1)}
 .coverLarge{display:block;width:auto;height:auto;max-height:43svh;max-width:90%;margin:22px auto 10px}.chart .method a{display:inline-block}#modalName{overflow-wrap:anywhere}
+#brand{align-items:flex-start}
+#brand em{border:0;border-radius:.28em;background:var(--accent);color:#fff;transform:rotate(-4deg);margin:.02em 0 0 -.55em;padding:.2em .38em .14em;font-size:1.02rem;font-weight:740;font-style:normal;letter-spacing:-.005em;line-height:1;font-variant-numeric:tabular-nums}
+@media(max-width:800px){#brand em{font-size:.86rem}}
