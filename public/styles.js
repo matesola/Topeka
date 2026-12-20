@@ -82,15 +82,15 @@ for(let i=238;i<842;){seed=(Math.imul(1664525,seed)+1013904223)>>>0;let bar=3+se
 grainIt(.85)
 }
 if(style===3){
-const tint=dark?'#ffe152':palette[color],blackInk='#141414',news='#f8f6e9',head=square?286:358,foot=h-(square?135:185),step=(foot-head)/5;
+const tint=dark?'#19191b':palette[color],blackInk='#141414',news='#f8f6e9',fg2=dark?news:blackInk,slab=dark?'#38373d':blackInk,head=square?286:358,foot=h-(square?135:185),step=(foot-head)/5;
 fill(tint,0,-220,1080,H+440);
 function ripped(x,y,w,z,col,seed){
 c.save();c.beginPath();c.moveTo(x,y);for(let i=0;i<w;i+=7)c.lineTo(x+i,y+Math.sin(i*seed)*3);c.lineTo(x+w,y);c.lineTo(x+w,y+z);
 for(let i=w;i>=0;i-=9)c.lineTo(x+i,y+z+Math.cos(i*seed)*4);c.closePath();c.fillStyle=col;c.fill();c.restore()
 }
 layer(65,67,-.05,()=>{ripped(0,-29,244,67,news,3);set('topětka',15,1,206,55,'Heavy',blackInk,'left',-.06)});
-layer(888,square?56:69,.07,()=>{rect(blackInk,-114,-36,227,77,6);set('2026',0,1,185,55,'Code',blackInk,'center')});
-layer(532,head*.66,-.045,()=>{ripped(-480,-head*.21,956,head*.428,blackInk,2);set(title.toLocaleUpperCase('cs'),-450,1,897,head*.27,'Narrow',news,'left',-.02,2)});
+layer(888,square?56:69,.07,()=>{rect(fg2,-114,-36,227,77,6);set('2026',0,1,185,55,'Code',fg2,'center')});
+layer(532,head*.66,-.045,()=>{ripped(-480,-head*.21,956,head*.428,dark?news:blackInk,2);set(title.toLocaleUpperCase('cs'),-450,1,897,head*.27,'Narrow',dark?blackInk:news,'left',-.02,2)});
 const P={white:'#fffdf6',news:news,kraft:'#dcc59c',red:'#e4452d',blue:'#2f4fa8',lemon:'#ffe66b',board:'#20382d',cream:'#efe4c6',brown:'#2b2118'};
 const A=[0,1,2,3,4].filter(k=>k!==(dark?0:color)).map(k=>palette[k]);
 const kind={0:'kino',8:'koncert',10:'misto',11:'cesta',5:'stream',1:'kazeta',19:'audio',6:'hra',2:'kniha',22:'deska',7:'radio',3:'jidlo',9:'podnik'}[data.n]||'vzkaz';
@@ -141,11 +141,11 @@ const rx=lead+rz/2+(o.frame?H*.08:0),drop=o.band?H*.12:0;
 if(o.rank==='disc'){circle(o.fill||tint,rx,0,H*.3);set(no,rx,1,H*.42,H*.4,'Note',light(o.fill||tint)?blackInk:news,'center')}
 else if(o.rank==='ring'){ring(ink0,rx,0,H*.29,3.5);set(no,rx,1,H*.4,H*.36,face==='Note'?'Note':'Heavy',ink0,'center')}
 else if(o.rank==='tally'&&rank){c.save();c.strokeStyle=ink0;c.lineWidth=4.5;c.lineCap='round';const n=+no,g=H*.105,x1=rx-g*(Math.min(n,4)-1)/2;for(let k=0;k<Math.min(n,4);k++){c.beginPath();c.moveTo(x1+k*g+3,-H*.2);c.lineTo(x1+k*g-3,H*.2);c.stroke()}if(n>4){c.beginPath();c.moveTo(x1-g*.7,H*.12);c.lineTo(x1+g*3.7,-H*.12);c.stroke()}c.restore()}
-else{if(o.rl)set(o.rl,rx,-H*.27,rz*.82,H*.135,'Code',soft,'center',.08);set(no,rx,(o.rl?H*.1:0)+drop,rz*.72,H*(o.rl?.5:o.band?.48:.56),o.numFace||'Heavy',o.numInk||ink0,'center')}
+else{if(o.rl)set(o.rl,rx,-H*.28,rz*.86,H*.155,'Code',soft,'center',.06);set(no,rx,(o.rl?H*.1:0)+drop,rz*.72,H*(o.rl?.5:o.band?.48:.56),o.numFace||'Heavy',o.numInk||ink0,'center')}
 const tx=lead+rz+(o.notch?pad:o.frame?pad*.7:pad*.25),tw=W-tx-dz-pad;
 const tape1=o.tall<.8,two=!tape1&&long(txt,sub,tw,H,face),cap=o.cap&&(o.band||!two);
-if(cap)set(o.cap,o.band?W/2:tx,o.band?-H*.375:-H*.29,o.band?W*.5:tw,H*.13,'Code',o.band?news:soft,o.band?'center':'left',.09);
-words(txt,sub,tx,(cap&&!o.band?H*.1:0)+drop,tw,H*(o.band?(two?.76:.92):cap?.92:1),ink0,face,tape1?1:2,tape1?.02:-.022);
+if(cap)set(o.cap,o.band?W/2:tx,o.band?-H*.375:-H*.3,o.band?W*.5:tw,H*.155,'Code',o.band?news:soft,o.band?'center':'left',.09);
+words(txt,sub,tx,(cap&&!o.band?H*.12:0)+drop,tw,H*(o.band?(two?.76:.92):cap?.92:1),ink0,face,tape1?1:2,tape1?.02:-.022);
 if(o.side==='bars')bars(W-dz+H*.08,-H*.32,dz-H*.24,H*.64,code(main)||9,ink0);
 if(o.side==='stamp')layer(W-dz*.5,0,-.2,()=>{ring(o.stamp,0,0,H*.37,4);ring(o.stamp,0,0,H*.29,1.5);set(o.mark,0,1,H*.5,H*.15,'Code',o.stamp,'center',.06)});
 if(o.hole)circle(tint,W/2,H*.35,H*.07);
@@ -156,7 +156,7 @@ const tickets=L=>[
 {paper:P.white,notch:1,rl:L.rl[0],cap:L.caps[0],soft:'#6b675f',side:'bars'},
 {paper:A[0],l:'scallop',r:'scallop',frame:1,rank:'ring',cap:L.caps[1]},
 {paper:P.kraft,r:'zig',rl:L.rl[1],cap:L.caps[2],soft:'#5a4627',side:'stamp',stamp:'#c4321f',mark:L.mark},
-{paper:blackInk,ink:news,soft:tint,r:'torn',rank:'disc',cap:L.caps[3]},
+{paper:slab,ink:news,soft:tint,r:'torn',rank:'disc',cap:L.caps[3]},
 {paper:P.news,l:'zig',stripes:A[1],notch:1,rl:L.rl[2],cap:L.caps[4]}];
 const sets={
 kino:()=>tickets({caps:['KINO TOPĚTKA · SÁL 5','VSTUPENKA','LETNÍ KINO','PŮLNOČNÍ PROJEKCE','FILMOVÝ FESTIVAL'],rl:['ŘADA','ŘADA','DEN'],mark:'VSTUP'}),
@@ -180,7 +180,7 @@ vzkaz:()=>[
 {paper:P.lemon,rank:'ring',face:'Note',tape:1},
 {paper:P.white,band:P.red,cap:'ROK 2026',numInk:P.red},
 {paper:P.white,l:'zig',lines:1,face:'Note',numFace:'Note',numInk:P.blue},
-{paper:blackInk,ink:news,upper:1,face:'Narrow',tall:.74},
+{paper:slab,ink:news,upper:1,face:'Narrow',tall:.74},
 {paper:A[0],pin:1,rank:'disc',fill:news}]};
 const cases={
 kazeta:{end:1,tag:'C-90',rl:'STRANA',notes:['NAHLAS','','VÝBĚR 2026','',''],shell:['#1c1b1a','#e9e4d4','#2c2a28',A[1],'#1c1b1a']},
@@ -205,7 +205,7 @@ if(T.notes[v]&&!two)layer(rz+lw-H*.72,-H*.4,-.05,()=>{const w=measure(T.notes[v]
 }
 function tv(x,y,s,col){c.save();c.strokeStyle=col;c.fillStyle=col;c.lineWidth=s*.12;c.lineJoin='round';c.beginPath();c.roundRect(x,y-s*.36,s,s*.66,s*.14);c.stroke();c.beginPath();c.moveTo(x+s*.4,y-s*.17);c.lineTo(x+s*.66,y-s*.03);c.lineTo(x+s*.4,y+.11*s);c.closePath();c.fill();c.fillRect(x+s*.28,y+s*.38,s*.44,s*.1);c.restore()}
 function stream(v,main,no,H,max,hit){
-const paper=[P.white,A[0],'#1c1b1f',P.news,A[1]][v],ink1=light(paper)?blackInk:news,info=hit?.info||'';
+const paper=[P.white,A[0],dark?slab:'#1c1b1f',P.news,A[1]][v],ink1=light(paper)?blackInk:news,info=hit?.info||'';
 const plat=hit&&typeof platforms!=='undefined'?platforms[hit.title]:'',sn=info.match(/(\d+)\. řad/);
 const tag=sn?'ŘADA '+sn[1]:/^Novinka/.test(info)?'NOVINKA':/^Finále/.test(info)?'FINÁLE':'';
 const rz=H*.9,tz=tag?measure(tag,'Code',H*.13,.08)+H*.5:H*.3,W=wide(main,'',rz+tz+H*.1,max,H,'Heavy');
@@ -257,8 +257,8 @@ piece(o,main,sub,no,H,max)
 }
 })
 });
-layer(69,foot+50,-.07,()=>{set('★ ★ ★ ★ ★',0,0,335,44,'Heavy',blackInk);line(blackInk,0,39,324,8)});
-layer(989,foot+40,-.042,()=>set(author||'Moje pětka',0,0,561,61,'Note',blackInk,'right'));
+layer(69,foot+50,-.07,()=>{set('★ ★ ★ ★ ★',0,0,335,44,'Heavy',fg2);line(fg2,0,39,324,8)});
+layer(989,foot+40,-.042,()=>set(author||'Moje pětka',0,0,561,61,'Note',fg2,'right'));
 grainIt(1)
 }
 if(style===4){
