@@ -443,8 +443,16 @@ nets.append(btn('Instagram','net',shareInstagram),btn('X','net',()=>openShare('x
 m.append(nets);
 if(navigator.share)m.append(btn('Jinam (WhatsApp, Messenger…)','shareLine',async()=>{try{await navigator.share({title:active.title+' · topětka',text:shareText(),url});closeModal()}catch(e){if(e.name!=='AbortError')copyText(url,'Odkaz')}},'share'));
 m.append(link,btn(navigator.share?'Sdílet obrázek':'Zobrazit obrázek','shareLine',sendImage,'image'),btn('Kopírovat jako text','shareLine',()=>copyText(textVersion(),'Text'),'copy'));
-let a=make('a','source','Náhled odkazu');a.href=url;a.target='_blank';a.rel='noopener';m.append(a)
+m.append(btn('Náhled odkazu','source',()=>linkPreview(url)))
 };
+// In-app preview of what the post will show (the /i/ image and title); a new tab has no way back in the home screen app
+function linkPreview(url){
+let m=modal('Takhle se ukáže odkaz'),card=make('div','linkCard'),img=make('img','preview-image');
+img.alt='Náhled odkazu: '+active.title;img.src=url.replace('/p/','/i/')+'?v=3';
+img.onerror=()=>{img.replaceWith(make('p','','Náhled je dostupný jen na topetka.cz.'))};
+card.append(img,make('b','',(active.author.trim()||'Moje pětka')+': '+active.title.trim()+' 2026'),make('span','','topetka.cz'));
+m.append(card,btn('Zpět ke sdílení','shareLine',()=>$('#share').click(),'link'))
+}
 if(location.pathname.startsWith('/p/'))history.replaceState(null,'','/#p='+location.pathname.slice(3));
 function topicLink(){return location.origin+'/#t='+btoa(String.fromCharCode(...new TextEncoder().encode(active.title.trim()))).replaceAll('/','_').replaceAll('+','-').replaceAll('=','')}
 async function shareTopic(){

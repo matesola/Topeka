@@ -249,7 +249,8 @@ h1{font-size:18.4vw}
 #browse{display:flex;margin-top:12px}
 details{margin-top:20px}
 summary{cursor:pointer;font-weight:700}
-.source{display:inline-block;margin:15px 13px 0 0;color:var(--ink);font-size:.91rem}
+.source{display:inline-block;margin:15px 13px 0 0;color:var(--ink);font-size:.91rem;background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-family:inherit}
+.linkCard{display:grid;gap:4px;margin:4px 0 16px;border:1px solid var(--line);border-radius:14px;overflow:hidden;padding-bottom:12px}.linkCard img{display:block;width:100%;aspect-ratio:1200/630;object-fit:cover;background:var(--line);margin:0 0 8px}.linkCard b,.linkCard span{padding:0 14px}.linkCard span{color:var(--muted);font-size:.88rem}
 #photos{display:flex;align-items:center;justify-content:space-between;gap:5px;margin:12px 0 0}
 #photos small{font-size:.9rem}
 .photoButton{width:13%;height:38px;border:1px dashed #7c7568;border-radius:6px;overflow:hidden}
