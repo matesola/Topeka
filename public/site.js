@@ -24,7 +24,7 @@ const topics=[
 ['Vlastní téma','star',1,'Vymysli název a doplň pět položek.','První položka|Druhá položka|Třetí položka|Čtvrtá položka|Pátá položka',''],
 ['Alba','music',4,'Které desky sis letos pouštěl pořád dokola?','The Mountain · Gorillaz|Popstar · Tinashe|Dopamine Chamber · Fontaines D.C.|Sexistential · Robyn|Inferno · Boards of Canada','Bára']
 ];
-const last=21,homeTopics=[0,5,22,2,4],groups=[['Kultura',[0,5,22,1,2,19,6,7,8]],['Venku i u stolu',[3,9,10,11]],['Můj rok',[4,12,13,14,15,16,17,18,20]]];
+const last=21,homeTopics=[0,5,22,2,6,4],groups=[['Kultura',[0,5,22,1,2,19,6,7,8]],['Venku i u stolu',[3,9,10,11]],['Můj rok',[4,12,13,14,15,16,17,18,20]]];
 const make=(tag,cls='',str='')=>{let el=document.createElement(tag);el.className=cls;el.textContent=str;return el};
 function btn(label,cls,action,key=''){let b=make('button',cls,label);if(key){let i=make('i');i.innerHTML=icon(key);b.prepend(i)}b.onclick=action;return b}
 function keys(){let vp=window.visualViewport;$('#toast').style.setProperty('--keys',(vp&&vp.scale<1.01?Math.max(0,Math.round(innerHeight-vp.height-vp.offsetTop)):0)+'px')}
@@ -71,7 +71,7 @@ function sample(n){let [title,art,color,,items,author]=topics[n];return {n,title
 function wave(el){if(!motion.matches)el.animate([{transform:'rotate(0)'},{transform:'rotate(-9deg)'},{transform:'rotate(14deg)'},{transform:'rotate(-5deg)'},{transform:'rotate(5deg)'}],{duration:540,easing:'ease-in-out'})}
 $('#hello').onpointerenter=e=>wave(e.currentTarget);
 for(const n of homeTopics){
-const [name,key]=topics[n];$('#topics').append(btn(name,'chip',()=>choose(n),key));
+const [name,key]=topics[n];$('#topics').append(btn(name,'chip',()=>choose(n),n===6?'game':key));
 let b=btn('','',()=>choose(n));b.setAttribute('aria-label','Ukázka · '+name);$('#dots').append(b)
 }
 let more=btn('Další','chip',allTopics,'add');more.append(make('span','extra','témata'));more.setAttribute('aria-label','Další témata');$('#topics').append(more);
@@ -84,13 +84,13 @@ $$('#topics button').forEach((b,j)=>b.setAttribute('aria-pressed',homeTopics[j]=
 $$('#dots button').forEach((b,j)=>b.setAttribute('aria-pressed',homeTopics[j]===n));
 if(animate){flip?.cancel();flip=$('#sample').animate(motion.matches?[{opacity:.2},{opacity:1}]:[{transform:'translate(6%,-2%) rotate(9deg)',opacity:.2},{transform:'rotate(5deg)',opacity:1}],{duration:250,easing:'cubic-bezier(.23,1,.32,1)'})}
 }
-$('#next').onclick=()=>choose(homeTopics[(homeTopics.indexOf(selected)+1)%5]);$('#prev').onclick=()=>choose(homeTopics[(homeTopics.indexOf(selected)+4)%5]);
+const hl=homeTopics.length;$('#next').onclick=()=>choose(homeTopics[(homeTopics.indexOf(selected)+1)%hl]);$('#prev').onclick=()=>choose(homeTopics[(homeTopics.indexOf(selected)+hl-1)%hl]);
 function swipe(el,action){
 let x,y,t,id=null;el.onpointerdown=e=>{if(id!==null&&el.hasPointerCapture(id))return;id=e.pointerId;x=e.clientX;y=e.clientY;t=e.timeStamp;el.setPointerCapture(id)};
 el.onpointercancel=e=>{if(e.pointerId===id)id=null};
 el.onpointerup=e=>{if(e.pointerId!==id)return;id=null;if(Math.abs(e.clientY-y)<65){let dist=e.clientX-x,far=Math.abs(dist);if(far>40||far>18&&far/Math.max(1,e.timeStamp-t)>.2)action(dist<0?1:-1);else if(el.id==='pile'&&far<8)action(1)}}
 }
-swipe($('#pile'),i=>choose(homeTopics[(homeTopics.indexOf(selected)+i+5)%5]));swipe($('#output'),i=>setLook(lookOrder[(lookOrder.indexOf(active.style)+i+5)%5]));
+swipe($('#pile'),i=>choose(homeTopics[(homeTopics.indexOf(selected)+i+homeTopics.length)%homeTopics.length]));swipe($('#output'),i=>setLook(lookOrder[(lookOrder.indexOf(active.style)+i+5)%5]));
 function allTopics(){
 let c=modal('Vyber si téma');
 function pick(n){closeModal();if(mode==='edit'){

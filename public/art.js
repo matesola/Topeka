@@ -27,6 +27,7 @@ copy:'M8 8h13v13H8zM15 5V3H3v12h2',
 type:'M3 7V4h12v3M9 4v16M5 20h8M14 11h7M17.5 11v9M15 20h5',
 eye:'M2 12q10-16 20 0-10 16-20 0Zm13 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
 grip:'M5 9h14M5 15h14',
+game:'M6.5 8h11a4.5 4.5 0 0 1 4.5 4.5v1.2a3.3 3.3 0 0 1-6 1.9L14.6 14H9.4L8 15.6a3.3 3.3 0 0 1-6-1.9v-1.2A4.5 4.5 0 0 1 6.5 8ZM7.5 10.2v4M5.5 12.2h4M15.5 11.5h.01M17.8 13.2h.01',
 trash:'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7'
 };
 function icon(key){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[key]+'"/></svg>'}
