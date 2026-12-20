@@ -17,7 +17,7 @@ const rect=(col,x,y,w,z,r=3)=>{c.lineWidth=r;c.strokeStyle=col;c.strokeRect(x,y,
 function line(col,x,y,end,size=3,dash=[]){c.save();c.strokeStyle=col;c.setLineDash(dash);c.beginPath();c.moveTo(x,y);c.lineTo(end,y);c.lineWidth=size;c.stroke();c.restore()}
 function circle(col,x,y,r){c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=col;c.fill()}
 // Wordmark with a faint extra p (top + pětka); returns its width
-function mark(x,y,size,face,col,tracking,caps=false){let w=0;for(let [t,a] of [['to',1],['p',caps?.32:.24],['pětka',1]]){if(caps)t=t.toLocaleUpperCase('cs');c.save();c.globalAlpha=a;set(t,x+w,y,999,size,face,col,'left',tracking);c.restore();w+=measure(t,face,size,tracking)}return w}
+function mark(x,y,size,face,col,tracking,caps=false){let w=0;for(let [t,a,k] of [['to',1,1],['p',caps?.32:.24,.62],['pětka',1,1]]){if(caps)t=t.toLocaleUpperCase('cs');c.save();c.globalAlpha=a;set(t,x+w,y,999,size,face,col,'left',tracking);c.restore();w+=measure(t,face,size,tracking)*k}return w}
 function layer(x,y,angle,fn){c.save();c.translate(x,y);c.rotate(angle);fn();c.restore()}
 function measure(v,face,size,tracking){c.font=posterFont(size,face);c.letterSpacing=(size*tracking)+'px';return c.measureText(v).width}
 function set(v,x,y,width,size,face='Heavy',col=black,align='left',tracking=-.03,lines=1){

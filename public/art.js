@@ -80,7 +80,7 @@ c.translate(0,offset);
 const top=square?75:99, start=square?295:393, step0=square?129:story?178:156, bottom=start+step0*5, step=bonus?step0-(square?11:12):step0;
 
 // Wordmark with a faint extra p: to + p + pětka reads top + pětka
-{let cx=59;const sz=square?53:64;for(const [t,a] of [['to',1],['p',.24],['pětka',1]]){c.save();c.globalAlpha=a;txt(t,cx,top,sz,'Heavy',999,-.025,0);c.font=posterFont(sz,'Heavy');c.letterSpacing=(sz*-.025)+'px';cx+=c.measureText(t).width;c.restore()}}
+{let cx=59;const sz=square?53:64;for(const [t,a,k] of [['to',1,1],['p',.24,.62],['pětka',1,1]]){c.save();c.globalAlpha=a;txt(t,cx,top,sz,'Heavy',999,-.025,0);c.font=posterFont(sz,'Heavy');c.letterSpacing=(sz*-.025)+'px';cx+=c.measureText(t).width*k;c.restore()}}
 // The year as the site brand shows it: a tilted red tile (black on the red Rajče card)
 c.save();c.translate(905,top-20);c.rotate(-.07);c.fillStyle=color===2?ink:'#ff5435';c.beginPath();c.roundRect(-112,-49,224,98,24);c.fill();c.fillStyle='#fff';txt('2026',0,21,62,'Heavy',190,-.02,0,'center');c.restore();
 const titleFont=book?'Book':'Heavy',name=title||'Moje pětka',sz=square?154:198;

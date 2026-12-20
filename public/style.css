@@ -444,4 +444,4 @@ html[data-theme=dark] .field .hint:enabled:hover{background:#3d3317;color:var(--
 #colors{flex-wrap:wrap;row-gap:10px}
 
 /* Wordmark: a faint extra p reads top + pětka */
-#brand .ghost{all:unset;opacity:.22}
+#brand .ghost{all:unset;opacity:.22;margin-right:-.215em}
