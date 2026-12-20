@@ -359,7 +359,7 @@ $('#download').onclick=download;
 function encodeLink(){
 let a=active,arr=[a.n,a.title,a.items.map(s=>s.trim()),a.author,a.color,a.style,a.format,+a.rank];
 let code=btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(arr)))).replaceAll('/','_').replaceAll('+','-').replaceAll('=','');
-return location.origin+location.pathname+'#p='+code
+return location.origin+'/p/'+code
 }
 function decodeLink(){
 let raw=location.hash.slice(3);if(raw.length>3800||!/^[-_a-zA-Z0-9]+$/.test(raw))throw Error();
@@ -387,6 +387,7 @@ if(navigator.share)m.append(btn('Poslat odkaz s výzvou','shareLine',async()=>{t
 m.append(link,btn(navigator.share?'Sdílet obrázek':'Zobrazit obrázek','shareLine',sendImage,'image'),btn('Kopírovat jako text','shareLine',()=>copyText(textVersion(),'Text'),'copy'));
 let a=make('a','source','Náhled odkazu');a.href=url;a.target='_blank';a.rel='noopener';m.append(a)
 };
+if(location.pathname.startsWith('/p/'))history.replaceState(null,'','/#p='+location.pathname.slice(3));
 function route(){
 const chartId=Object.keys(charts).find(n=>location.hash==='#'+normalize(charts[n][0]));
 if(chartId!==undefined){begin(+chartId);showChart();return}

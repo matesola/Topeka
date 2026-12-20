@@ -2,6 +2,7 @@
   "framework": null,
   "buildCommand": "tar -xzf covers.tar.gz -C public",
   "outputDirectory": "public",
+  "rewrites": [{ "source": "/p/:code", "destination": "/api/p?code=:code" }],
   "headers": [
     {
       "source": "/(.*)",

@@ -70,7 +70,7 @@ function chartButton(n){
 function showChart(){
   const n=chartKey(active.n),[name,description,...sources]=charts[n],rows=listIndex[n].slice(0,50);
   const c=modal(name+' · TOP 50',true);
-  const caption=make('p','method',description+' ');
+  const caption=make('p','method',description+' Stav k 20. 12. 2026. ');
   for(const [label,url] of sources){
     const link=make('a','',label);link.href=url;link.target='_blank';link.rel='noreferrer';caption.append(link,' ')
   }
