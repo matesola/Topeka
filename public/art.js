@@ -80,7 +80,8 @@ c.translate(0,offset);
 const top=square?75:99, start=square?295:393, step0=square?129:story?178:156, bottom=start+step0*5, step=bonus?step0-(square?11:12):step0;
 
 txt('topětka',59,top, square?53:64,'Heavy',300,-.025,0);
-c.save();c.translate(911,top-18);c.rotate(-.08);txt('2026',0,17,50,'Code',165,-.04,0,'center');c.lineWidth=4;c.beginPath();c.ellipse(0,0,99,42,0,0,2*Math.PI);c.stroke();c.restore();
+// The year as the site brand shows it: a tilted red tile (black on the red Rajče card)
+c.save();c.translate(905,top-20);c.rotate(-.07);c.fillStyle=color===2?ink:'#ff5435';c.beginPath();c.roundRect(-112,-49,224,98,24);c.fill();c.fillStyle='#fff';txt('2026',0,21,62,'Heavy',190,-.02,0,'center');c.restore();
 const titleFont=book?'Book':'Heavy',name=title||'Moje pětka',sz=square?154:198;
 const sp=square?171:236,available=952-sp;
 const split=(str,len)=>{

@@ -449,7 +449,7 @@ m.append(btn('Náhled odkazu','source',()=>linkPreview(url)))
 // In-app preview of what the post will show (the /i/ image and title); a new tab has no way back in the home screen app
 function linkPreview(url){
 let m=modal('Takhle se ukáže odkaz'),card=make('div','linkCard'),img=make('img','preview-image');
-img.alt='Náhled odkazu: '+active.title;img.src=url.replace('/p/','/i/')+'?v=4';
+img.alt='Náhled odkazu: '+active.title;img.src=url.replace('/p/','/i/')+'?v=5';
 img.onerror=()=>{img.replaceWith(make('p','','Náhled je dostupný jen na topetka.cz.'))};
 card.append(img,make('b','',(active.author.trim()||'Moje pětka')+': '+active.title.trim()+' 2026'),make('span','','topetka.cz'));
 m.append(card,btn('Zpět ke sdílení','shareLine',()=>$('#share').click(),'link'))

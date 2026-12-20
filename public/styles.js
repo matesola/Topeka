@@ -11,6 +11,8 @@ const H=mediaSizes[format],h=story?1490:H;
 canvas.width=1080;canvas.height=H;
 const c=canvas.getContext('2d'),accent=dark?'#ffcd56':tones[color],black=dark?paper:ink,stock=dark?'#222125':paper,base=tints[color];
 const fill=(col,x,y,w,z)=>{c.fillStyle=col;c.fillRect(x,y,w,z)};
+// The year as a tilted tile, same mark as the site header; s is the text size
+const yearRed=color===2?'#181714':'#ff5435',badge=(x,y,s,rot,bgc=yearRed,fgc='#fff')=>layer(x,y,rot,()=>{c.fillStyle=bgc;c.beginPath();c.roundRect(-s*1.2,-s*.66,s*2.4,s*1.32,s*.27);c.fill();set('2026',0,s*.06,s*2.1,s,'Heavy',fgc,'center',-.02)});
 const rect=(col,x,y,w,z,r=3)=>{c.lineWidth=r;c.strokeStyle=col;c.strokeRect(x,y,w,z)};
 function line(col,x,y,end,size=3,dash=[]){c.save();c.strokeStyle=col;c.setLineDash(dash);c.beginPath();c.moveTo(x,y);c.lineTo(end,y);c.lineWidth=size;c.stroke();c.restore()}
 function circle(col,x,y,r){c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=col;c.fill()}
@@ -40,7 +42,7 @@ let head=square?277:355,foot=h-(square?120:156),step=(foot-head-bx)/5;
 line(accent,60,44,1020,5);line(accent,60,54,1020,1.5);
 set('TOPĚTKA',65,96,310,33,'Heavy',accent,'left',.17);
 set('◆',540,97,46,26,'Book',accent,'center');
-set('2026',1015,96,190,35,'Code',accent,'right',.08);
+badge(948,104,60,-.05,accent,stock);
 set(title,540,(head+123)/2,924,square?114:152,'Italic',accent,'center',-.045,2);
 line(accent,60,head,1020,2);
 items.forEach((v,i)=>{
@@ -63,7 +65,7 @@ c.save();c.beginPath();c.moveTo(x,top);for(let n=0;n<37;n++){let sx=x+n*24;c.lin
 for(let n=37;n>0;n--){let sx=x+n*24;c.lineTo(sx,end);c.lineTo(sx-12,end+12);c.lineTo(sx-24,end)}
 c.closePath();c.fillStyle='#fffcf2';c.shadowColor='#210d0529';c.shadowBlur=22;c.shadowOffsetY=12;c.fill();c.restore();
 let head=square?280:341,foot=h-(square?300:348),step=(foot-head-bx)/5;
-set('topětka',150,top+62,340,65,'Heavy',ink,'left',-.03);set('ROK 2026',929,top+60,350,34,'Code',ink,'right');
+set('topětka',150,top+62,340,65,'Heavy',ink,'left',-.03);badge(842,top+60,62,-.07);
 line(ink,151,top+116,929,3,[14,10]);
 set(title.toLocaleUpperCase('cs'),540,(head+top+116)/2,775,square?59:82,'Narrow',ink,'center',.015,2);
 line(ink,151,head,929,4);
@@ -91,7 +93,7 @@ c.save();c.beginPath();c.moveTo(x,y);for(let i=0;i<w;i+=7)c.lineTo(x+i,y+Math.si
 for(let i=w;i>=0;i-=9)c.lineTo(x+i,y+z+Math.cos(i*seed)*4);c.closePath();c.fillStyle=col;c.fill();c.restore()
 }
 layer(65,67,-.05,()=>{ripped(0,-29,244,67,news,3);set('topětka',15,1,206,55,'Heavy',blackInk,'left',-.06)});
-layer(888,square?56:69,.07,()=>{rect(fg2,-114,-36,227,77,6);set('2026',0,1,185,55,'Code',fg2,'center')});
+badge(884,square?60:74,58,.06);
 layer(532,head*.66,-.045,()=>{ripped(-480,-head*.21,956,head*.428,dark?news:blackInk,2);set(title.toLocaleUpperCase('cs'),-450,1,897,head*.27,'Narrow',dark?blackInk:news,'left',-.02,2)});
 const P={white:'#fffdf6',news:news,kraft:'#dcc59c',red:'#e4452d',blue:'#2f4fa8',lemon:'#ffe66b',board:'#20382d',cream:'#efe4c6',brown:'#2b2118'};
 const A=[0,1,2,3,4].filter(k=>k!==(dark?0:color)).map(k=>palette[k]);
@@ -268,7 +270,7 @@ if(style===4){
 const head=square?230:278,foot=h-(square?109:136),step=(foot-head-bx)/5;
 fill(dark?'#151519':'#fffdf7',0,-220,1080,H+440);
 fill(palette[color],0,-220,1080,head+217);
-set('topětka   /   2026',54,54,760,38,'Code',black);
+set('topětka',54,58,300,44,'Code',black);badge(54+measure('topětka','Code',44,-.03)+88,60,48,-.06);
 set(title,50,(head+80)/2,974,square?103:128,'Heavy',black,'left',-.055,2);
 items.forEach((v,i)=>{
 let y=head+step*i,s=step-16,auto=coverArt(data,i),photo=pictures.get(data.photos?.[i])||auto;
