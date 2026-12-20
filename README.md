@@ -28,3 +28,4 @@ Otevři http://localhost:8000. Web funguje bez účtu a bez databáze. Rozpracov
 - Pravidla pro mobil a pohyb: každé `:hover` patří pod `@media(hover:hover) and (pointer:fine)` a má dvojče `:active`. Výšky se počítají v `svh` a `dvh`, nikdy ve `vh`. Pole mají písmo aspoň 16 px. Animuje se jen `transform` a `opacity`, ovládací prvky do 300 ms.
 
 Písmo Allo je přiložené s licencí SIL Open Font License v `public/fonts/Allo-OFL.txt`. Práva k obálkám a plakátům patří jejich držitelům.
+- Tmavý vzhled: proměnné a výjimky v `public/style.css` pod `html[data-theme=dark]`. Výchozí podle systému, volba se pamatuje v `localStorage` (`topetka-theme`), přepínač `#theme` v hlavičce (kolečko s pětkou, den a noc se přelijí úhlopříčkou). Karty ke sdílení se nemění.

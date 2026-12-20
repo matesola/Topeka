@@ -22,7 +22,8 @@
 <meta name="twitter:image" content="https://www.topetka.cz/og.jpg?v=2">
 <meta name="twitter:image:alt" content="topětka 2026. Nápis Tvůj rok v pěti a tři koláže s pětkami: Filmy, Seriály a Alba.">
 <meta name="theme-color" content="#faf9f4">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="light dark">
+<script>try{var t=localStorage.getItem("topetka-theme");t=t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;if(t==="dark")document.querySelector('meta[name=theme-color]').content="#141311"}catch(e){}</script>
 <title>topětka · Tvůj rok v pěti</title>
 <meta name="description" content="Co tě v roce 2026 nejvíc bavilo? Vyber téma, sepiš svou pětku a sdílej ji jako plakát.">
 <link rel="preload" href="fonts/AlloVariable.woff2" as="font" type="font/woff2" crossorigin>
@@ -33,7 +34,7 @@
 <input type="file" id="photoFile" accept="image/*" hidden>
 <header>
 <button id="brand" aria-label="topětka, úvod"><span>topětka</span><em>2026</em></button>
-<nav><button id="about" aria-label="Jak to funguje?">Jak to funguje<span>?</span></button><button id="mine"><i data-icon="stack"></i>Moje pětky<b hidden id="count"></b></button></nav>
+<nav><button id="theme" aria-label="Tmavý vzhled" aria-pressed="false" title="Den, nebo noc"><span class="day">5</span><span class="night">5</span></button><button id="about" aria-label="Jak to funguje?">Jak to funguje<span>?</span></button><button id="mine"><i data-icon="stack"></i>Moje pětky<b hidden id="count"></b></button></nav>
 </header>
 <main id="home">
 <section class="intro">

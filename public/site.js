@@ -62,6 +62,10 @@ function closeModal(){$('#modal').close()}
 $('#close').onclick=closeModal;$('#modal').onclick=e=>{if(e.target===$('#modal')){let b=e.target.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)closeModal()}};
 paths.link='M10 13a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2';
 paths.image='M3 3h18v18H3zM3 17l6-6 7 7m-2-2 3-3 4 4M16 8a1 1 0 1 0 0 .1';
+function setTheme(t,save){document.documentElement.dataset.theme=t;$('meta[name=theme-color]').content=t==='dark'?'#141311':'#faf9f4';$('#theme').setAttribute('aria-pressed',t==='dark');$('#theme').setAttribute('aria-label',t==='dark'?'Světlý vzhled':'Tmavý vzhled');if(save)try{localStorage.setItem('topetka-theme',t)}catch{}}
+setTheme(document.documentElement.dataset.theme==='dark'?'dark':'light');
+$('#theme').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark',true);
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',e=>{let s=null;try{s=localStorage.getItem('topetka-theme')}catch{}if(!s)setTheme(e.matches?'dark':'light')});
 $$('[data-icon]').forEach(i=>i.innerHTML=icon(i.dataset.icon));$('#hello').innerHTML=hand;
 function sample(n){let [title,art,color,,items,author]=topics[n];return {n,title,art,color,items:items.split('|'),author,style:3,format:0,rank:![4,12,14,18].includes(n)}}
 function wave(el){if(!motion.matches)el.animate([{transform:'rotate(0)'},{transform:'rotate(-9deg)'},{transform:'rotate(14deg)'},{transform:'rotate(-5deg)'},{transform:'rotate(5deg)'}],{duration:540,easing:'ease-in-out'})}

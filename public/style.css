@@ -383,3 +383,55 @@ dialog.chart[open]{transition:transform .34s cubic-bezier(.32,.72,0,1)}
 #brand{align-items:flex-start}
 #brand em{border:0;border-radius:.28em;background:var(--accent);color:#fff;transform:rotate(-4deg);margin:.02em 0 0 -.55em;padding:.2em .38em .14em;font-size:1.02rem;font-weight:740;font-style:normal;letter-spacing:-.005em;line-height:1;font-variant-numeric:tabular-nums}
 @media(max-width:800px){#brand em{font-size:.86rem}}
+
+/* Přepínač dne a noci: kulatá dlaždice s pětkou, půlka den, půlka noc, při přepnutí se otočí */
+#theme{position:relative;width:42px;height:42px;border-radius:50%;border:1.5px solid var(--ink);overflow:hidden;flex:none}
+#theme span{position:absolute;inset:0;display:grid;place-items:center;font:840 1.25rem Allo;letter-spacing:-.04em;font-variation-settings:"ROND" 84}
+#theme span{transition:clip-path .5s cubic-bezier(.77,0,.175,1)}
+#theme .day{background:#faf9f4;color:#181714;clip-path:polygon(0 0,100% 0,100% 42%,0 100%)}
+#theme .night{background:#181714;color:#ffda42;clip-path:polygon(100% 42%,100% 100%,0 100%,0 100%)}
+#theme:after{content:"";position:absolute;inset:-6px}
+html[data-theme=dark] #theme .day{clip-path:polygon(0 0,100% 0,100% 0,0 58%)}
+html[data-theme=dark] #theme .night{clip-path:polygon(100% 0,100% 100%,0 100%,0 58%)}
+html[data-theme=dark] #theme{border-color:#f1ece0}
+#theme:active{scale:.94}
+@media(prefers-reduced-motion:reduce){#theme span{transition:none}}
+@media(max-width:800px){#theme{width:36px;height:36px}#theme span{font-size:1.05rem}}
+
+/* Tmavý vzhled */
+html[data-theme=dark]{--ink:#f1ece0;--paper:#141311;--line:#35322d;--accent:#ff6447;--muted:#a49e91;color-scheme:dark}
+html[data-theme=dark] body{background:var(--paper)}
+html[data-theme=dark] :focus-visible{outline-color:#8fa2ff}
+html[data-theme=dark] footer p,html[data-theme=dark] #prompt,html[data-theme=dark] .chart .method,html[data-theme=dark] .entryText small,html[data-theme=dark] .place,html[data-theme=dark] #savedNote,html[data-theme=dark] .hintTitle,html[data-theme=dark] .hint small,html[data-theme=dark] .styleChoice{color:var(--muted)}
+html[data-theme=dark] input::placeholder{color:#857f73}
+html[data-theme=dark] #dots button:before{background:#4a463f}
+html[data-theme=dark] #formats{background:#26241f}
+html[data-theme=dark] #formats button[aria-pressed=true]{background:#3a3731;box-shadow:none}
+html[data-theme=dark] .field>div.hints{background:#1e1c19;box-shadow:0 8px 30px #00000080}
+html[data-theme=dark] .field.drag{background:#24221e;box-shadow:0 2px 4px #0006,0 14px 30px -6px #000a}
+html[data-theme=dark] .field .hint[aria-selected=true],html[data-theme=dark] .field .hint:enabled:active,html[data-theme=dark] .entry[aria-pressed=true]{background:#3d3317;color:var(--ink)}
+html[data-theme=dark] #top50{background:#3a3016;color:var(--ink)}
+html[data-theme=dark] #top50:active{background:#4a3c19}
+html[data-theme=dark] .filters input[type=search]{background:#24221e}
+html[data-theme=dark] .entry:active{background:#24221e}
+html[data-theme=dark] .sign{border-color:#4d4942}
+html[data-theme=dark] .field .grip{color:#857f73}
+html[data-theme=dark] .photoButton{border-color:#6f695e}
+html[data-theme=dark] .primary,html[data-theme=dark] #count{color:#160e0b}
+html[data-theme=dark] .primary:active{background:#ff7a5f}
+html[data-theme=dark] .chip:active,html[data-theme=dark] .round:active,html[data-theme=dark] #mine:active,html[data-theme=dark] #download:active,html[data-theme=dark] #toast,html[data-theme=dark] #modal .platforms .net:first-child{color:var(--paper)}
+html[data-theme=dark] .quiet:active,html[data-theme=dark] #about:active,html[data-theme=dark] footer a:active,html[data-theme=dark] .formatLine:active,html[data-theme=dark] .shareLine:active{color:#ff8b73}
+html[data-theme=dark] dialog::backdrop{background:#000000a8}
+html[data-theme=dark] #pile canvas,html[data-theme=dark] .under{box-shadow:0 1px 3px #0008,0 14px 24px -8px #000a,0 30px 50px -18px #000c}
+html[data-theme=dark] #output,html[data-theme=dark] #shared{filter:drop-shadow(0 10px 22px #000c)}
+html[data-theme=dark] #hello [stroke="#181714"]{stroke:#f1ece0}
+html[data-theme=dark] #hello [fill="#181714"]{fill:#f1ece0}
+@media(hover:hover) and (pointer:fine){
+html[data-theme=dark] .chip:hover,html[data-theme=dark] .round:hover,html[data-theme=dark] #mine:hover,html[data-theme=dark] #download:hover{color:var(--paper)}
+html[data-theme=dark] .primary:hover{background:#ff7a5f}
+html[data-theme=dark] .quiet:hover,html[data-theme=dark] #about:hover,html[data-theme=dark] footer a:hover,html[data-theme=dark] .formatLine:hover,html[data-theme=dark] .shareLine:hover{color:#ff8b73}
+html[data-theme=dark] .entry:hover{background:#24221e}
+html[data-theme=dark] #top50:hover{background:#4a3c19}
+html[data-theme=dark] #modal .platforms .net:not(:first-child):hover{background:#3a3016}
+html[data-theme=dark] .field .hint:enabled:hover{background:#3d3317;color:var(--ink)}
+}
