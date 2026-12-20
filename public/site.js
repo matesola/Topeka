@@ -170,10 +170,28 @@ const open=fields.map((f,j)=>j).filter(j=>j===i||j>i&&!fields[j].value.trim());
 let inserted=0;for(let j of open){if(!values[inserted])break;fields[j].value=values[inserted++].slice(0,64)}
 sync();fields[open[inserted-1]].focus();if(values.length>inserted||values.some(v=>v.length>64))note('Zkontroluj vložený seznam. Některé řádky se nevešly.')
 }
-function move(i,j){
+function move(i,j,quiet=false){
 if(j<0||j>4||i===j)return;
 hideHints();let vals=fields.map(f=>f.value);vals.splice(j,0,vals.splice(i,1)[0]);active.photos.splice(j,0,active.photos.splice(i,1)[0]);fields.forEach((f,k)=>f.value=vals[k]);sync();
-if(!motion.matches)fields[j].parentNode.animate([{background:'#ffda4255'}, {background:'transparent'}],{duration:420})
+if(!quiet&&!motion.matches)fields[j].parentNode.animate([{background:'#ffda4255'}, {background:'transparent'}],{duration:420})
+}
+let drag=null;
+function slide(i,j,h){
+const at=k=>k===i?j:i<j&&k>i&&k<=j?k-1:j<i&&k>=j&&k<i?k+1:k;
+fields.forEach((f,k)=>{if(k!==i)f.parentNode.style.transform=at(k)===k?'':'translateY('+(at(k)-k)*h+'px)'});
+if(active.rank)$$('.field>span').forEach((el,k)=>el.textContent=at(k)+1)
+}
+function drop(e,cancel=false){
+if(!drag||e.pointerId!==drag.id)return;
+const {i,j,d,h,on}=drag;drag=null;if(!on)return;
+$('#fields').classList.remove('sorting');
+fields.forEach(f=>{f.parentNode.style.transform='';f.parentNode.classList.remove('drag')});
+if(cancel){render();return}
+move(i,j,true);
+const el=fields[j].parentNode,from=d-(j-i)*h;
+if(motion.matches||Math.abs(from)<1)return;
+el.classList.add('drag');
+el.animate([{transform:'translateY('+from+'px) scale(1.015)'},{transform:'none'}],{duration:180,easing:'cubic-bezier(.23,1,.32,1)'}).finished.catch(()=>{}).then(()=>{if(!drag)el.classList.remove('drag')})
 }
 for(let i=0;i<5;i++){
 let row=make('div','field'),inp=make('input'),controls=make('div'),num=make('span');
@@ -182,10 +200,17 @@ inp.oninput=e=>{sync();if(!e.isComposing)suggest(inp)};
 inp.onfocus=()=>{if(hintField!==inp)hideHints()};
 inp.onblur=()=>{setTimeout(()=>{if(hintField===inp&&document.activeElement!==inp)hideHints()},140)};
 inp.onkeydown=e=>onKey(e,i);inp.onpaste=e=>paste(e,i);
-num.onpointerdown=e=>{num.setPointerCapture(e.pointerId);row.classList.add('drag');hideHints()};
-num.onpointermove=e=>{if(num.hasPointerCapture(e.pointerId)){let rc=$('#fields').getBoundingClientRect();row.style.transform='translateY('+Math.max(-i*57,Math.min((4-i)*57,e.clientY-rc.top-i*57-28))+'px)'}};
-num.onlostpointercapture=e=>{row.classList.remove('drag');row.style.transform=''};
-num.onpointerup=e=>{let y=e.clientY-$('#fields').getBoundingClientRect().top;move(i,Math.max(0,Math.min(4,Math.floor(y/57))))};
+num.title='Přetáhni a změň pořadí';
+num.onpointerdown=e=>{if(drag||e.button>0)return;drag={id:e.pointerId,i,j:i,d:0,y:e.clientY,h:row.offsetHeight,on:false};num.setPointerCapture(e.pointerId);hideHints()};
+num.onpointermove=e=>{
+if(!drag||e.pointerId!==drag.id)return;
+let d=e.clientY-drag.y,h=drag.h;
+if(!drag.on){if(Math.abs(d)<4)return;drag.on=true;$$('.field.drag').forEach(el=>el.classList.remove('drag'));row.classList.add('drag');$('#fields').classList.add('sorting')}
+d=drag.d=Math.max(-i*h,Math.min((4-i)*h,d));
+row.style.transform='translateY('+d+'px) scale(1.015)';
+let j=Math.max(0,Math.min(4,i+Math.round(d/h)));if(j!==drag.j){drag.j=j;slide(i,j,h)}
+};
+num.onpointerup=drop;num.onpointercancel=num.onlostpointercapture=e=>drop(e,true);
 for(let dir of [-1,1]){
 let b=btn('','',()=>move(i,i+dir),dir===1?'down':'up');
 b.disabled=i+dir<0||i+dir>4;b.setAttribute('aria-label','Přesunout položku '+(i+1)+(dir===1?' dolů':' nahoru'));controls.append(b)}

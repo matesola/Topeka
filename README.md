@@ -18,6 +18,7 @@ Otevři http://localhost:8000. Web funguje bez účtu a bez databáze. Rozpracov
 - Žebříčky jsou v `public/tops.js`, zdroje a způsob řazení v `public/chart.js`. Data jsou z 20. prosince 2026.
 - Náhledy obálek jsou v archivu `covers.tar.gz`. Po úpravě obrázků archiv obnov příkazem `tar -czf covers.tar.gz -C public covers`.
 - Vercel sestaví statický web podle `vercel.json`. Produkční větev je `main`.
+- Obrázek pro sdílení je `public/og.jpg` (1200 × 630). Adresa webu je v `public/index.html` v `canonical`, `og:url`, `og:image` a `twitter:image`. Při změně domény ji přepiš na všech čtyřech místech.
 - Pravidla pro mobil a pohyb: každé `:hover` patří pod `@media(hover:hover) and (pointer:fine)` a má dvojče `:active`. Výšky se počítají v `svh` a `dvh`, nikdy ve `vh`. Pole mají písmo aspoň 16 px. Animuje se jen `transform` a `opacity`, ovládací prvky do 300 ms.
 
 Písmo Allo je přiložené s licencí SIL Open Font License v `public/fonts/Allo-OFL.txt`. Práva k obálkám a plakátům patří jejich držitelům.
