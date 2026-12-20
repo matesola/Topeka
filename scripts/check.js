@@ -15,7 +15,7 @@ const enc=a=>Buffer.from(JSON.stringify(a)).toString('base64').replace(/\//g,'_'
 const ok=[0,'Filmy',['a','b','c','d','e'],'',0,3,0,1];
 assert(decode(enc(ok)));
 assert(decode(enc([...ok,'zmínka'])).bonus==='zmínka');
-for(const bad of [[0,'W'.repeat(57),...ok.slice(2)],[0,'Filmy',['a','','c','d','e'],...ok.slice(3)],[0,'Filmy',ok[2],'',9,3,0,1],[0,'Filmy',ok[2],'x'.repeat(27),0,3,0,1],[23,...ok.slice(1)]])
+for(const bad of [[0,'W'.repeat(57),...ok.slice(2)],[0,'Filmy',['a','','c','d','e'],...ok.slice(3)],[0,'Filmy',ok[2],'',11,3,0,1],[0,'Filmy',ok[2],'x'.repeat(27),0,3,0,1],[23,...ok.slice(1)]])
   assert.strictEqual(decode(enc(bad)),null,'Projde neplatný kód: '+JSON.stringify(bad));
 const html='<title>x</title><link rel="canonical" href="/"><meta property="og:title" content="x"><meta property="og:description" content="x">';
 const out=page(html,decode(enc([0,'Pětka $& $1 <b>',['a$&','b','c','d','e'],'Já $\'',0,3,0,1,'"z"'])));

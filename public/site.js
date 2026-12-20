@@ -38,7 +38,7 @@ function readDraft(d){
 if(!d||typeof d!=='object'||!Number.isInteger(d.n)||d.n<0||d.n>22||!Array.isArray(d.items))return null;
 const s=(v,l)=>typeof v==='string'?v.slice(0,l):'',int=(v,max,def)=>Number.isInteger(v)&&v>=0&&v<=max?v:def;
 const items=[0,1,2,3,4].map(i=>s(d.items[i],64)),photos=[0,1,2,3,4].map(i=>typeof d.photos?.[i]==='string'?d.photos[i]:null);
-return {...d,id:typeof d.id==='string'&&d.id?d.id:crypto.randomUUID(),title:s(d.title,56),items,author:s(d.author,26),bonus:s(d.bonus,64),photos,color:int(d.color,5,0),style:int(d.style,4,3),format:int(d.format,2,0),rank:d.rank!==false}
+return {...d,id:typeof d.id==='string'&&d.id?d.id:crypto.randomUUID(),title:s(d.title,56),items,author:s(d.author,26),bonus:s(d.bonus,64),photos,color:int(d.color,palette.length-1,0),style:int(d.style,4,3),format:int(d.format,2,0),rank:d.rank!==false}
 }
 function readCollection(a){return Array.isArray(a)?a.map(readDraft).filter(Boolean):[]}
 try{
@@ -268,7 +268,8 @@ if(f){$('#editor').classList.remove('visual');note(active.title?'Ještě doplň 
 if(!ready||photoPending){note('Ještě chvilku, připravuju obrázek.');return false}return true
 }
 const formats=['Příspěvek 4:5','Story 9:16','Čtverec 1:1'];
-palette.forEach((v,i)=>{let b=btn('','',()=>{active.color=i;sync()});b.setAttribute('aria-label',colornames[i]);b.title=colornames[i];b.style.setProperty('--color',v);$('#colors').append(b)});
+const colorOrder=[0,6,7,1,4,2,8,3,9,10,5];
+colorOrder.forEach(i=>{const v=palette[i];let b=btn('','',()=>{active.color=i;sync()});b.setAttribute('aria-label',colornames[i]);b.title=colornames[i];b.style.setProperty('--color',v);$('#colors').append(b)});
 const lookOrder=[3,0,1,2,4];
 lookOrder.forEach(i=>{let b=btn(looks[i],'styleChoice',()=>setLook(i));b.dataset.look=i;b.setAttribute('aria-label',looks[i]);$('#styles').append(b)});
 function setLook(i){
@@ -286,7 +287,7 @@ $('#editAgain').onclick=()=>{$('#editor').classList.remove('visual');window.scro
 function render(){
 $$('.field>span').forEach((el,i)=>el.textContent=active.rank?i+1:'★');
 $('#progress').textContent=active.items.filter(v=>v.trim()).length+' / 5';
-$$('#colors button').forEach((el,i)=>el.setAttribute('aria-pressed',i===active.color));
+$$('#colors button').forEach((el,i)=>el.setAttribute('aria-pressed',colorOrder[i]===active.color));
 $$('#styles button').forEach(el=>el.setAttribute('aria-pressed',+el.dataset.look===active.style));
 $('#ratio').textContent=formats[active.format];$('#ratio').insertAdjacentHTML('beforeend',icon('down'));
 $('#look').textContent=active.title||'Moje pětka';
@@ -420,7 +421,7 @@ let raw=location.hash.slice(3);if(raw.length>3800||!/^[-_a-zA-Z0-9]+$/.test(raw)
 let bytes=Uint8Array.from(atob(raw.replaceAll('_','/').replaceAll('-','+')),x=>x.charCodeAt(0));
 let [n,title,items,author,color,style,format,rank,bonus='']=JSON.parse(new TextDecoder().decode(bytes));
 let str=(v,l)=>typeof v==='string'&&v.length<=l&&!/[\x00-\x1F]/.test(v);
-if(![n,color,style,format,rank].every((v,i)=>Number.isInteger(v)&&v>=0&&v<=[topics.length-1,5,4,2,1][i])||!str(bonus,64)||!str(title,56)||!title.trim()||!str(author,26)||!Array.isArray(items)||items.length!==5||!items.every(x=>str(x,64)&&x.trim()))throw Error();
+if(![n,color,style,format,rank].every((v,i)=>Number.isInteger(v)&&v>=0&&v<=[topics.length-1,palette.length-1,4,2,1][i])||!str(bonus,64)||!str(title,56)||!title.trim()||!str(author,26)||!Array.isArray(items)||items.length!==5||!items.every(x=>str(x,64)&&x.trim()))throw Error();
 return {n,title,items,author,color,style,format,rank:!!rank,bonus,art:topics[n][1]}
 }
 async function copyText(s,title){
@@ -448,7 +449,7 @@ m.append(btn('Náhled odkazu','source',()=>linkPreview(url)))
 // In-app preview of what the post will show (the /i/ image and title); a new tab has no way back in the home screen app
 function linkPreview(url){
 let m=modal('Takhle se ukáže odkaz'),card=make('div','linkCard'),img=make('img','preview-image');
-img.alt='Náhled odkazu: '+active.title;img.src=url.replace('/p/','/i/')+'?v=3';
+img.alt='Náhled odkazu: '+active.title;img.src=url.replace('/p/','/i/')+'?v=4';
 img.onerror=()=>{img.replaceWith(make('p','','Náhled je dostupný jen na topetka.cz.'))};
 card.append(img,make('b','',(active.author.trim()||'Moje pětka')+': '+active.title.trim()+' 2026'),make('span','','topetka.cz'));
 m.append(card,btn('Zpět ke sdílení','shareLine',()=>$('#share').click(),'link'))

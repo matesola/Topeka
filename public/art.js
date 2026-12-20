@@ -3,8 +3,9 @@ const weights={Heavy:'770',Book:'425',Note:'italic 700',Italic:'italic 400',Narr
 return (weights[role]||'520')+' '+size+'px Allo,sans-serif'
 }
 const ink='#181714', paper='#fffdf3';
-const palette=['#ffda42','#b9acff','#ff694c','#a8e7bf','#ffb8d5','#19191b'];
-const colornames=['Slunce','Šeřík','Rajče','Máta','Žvýkačka','Noc'];
+// Index 5 is the dark one; new pastels go after it so old links keep their colour
+const palette=['#ffda42','#b9acff','#ff694c','#a8e7bf','#ffb8d5','#19191b','#a6d8ff','#ffc79e','#d6ef8e','#93e4dc','#f0e3c4'];
+const colornames=['Slunce','Šeřík','Rajče','Máta','Žvýkačka','Noc','Obloha','Meruňka','Pistácie','Laguna','Písek'];
 const hand=`<g transform="rotate(12 85 80)" stroke="#181714" stroke-linecap="round" stroke-linejoin="round">
 <path fill="#ff5435" stroke-width="4.3" d="M56 133Q39 126 32 107L13 81C1 65 14 53 27 62L45 77 25 36C18 20 35 13 44 26L64 58 54 17C51 1 70 -1 76 14L87 52 88 17C88 1 108 1 110 18L109 60 124 35C133 21 148 31 142 47L125 91Q122 125 97 136Q83 147 56 133Z"/>
 <g fill="#181714" stroke="none"><ellipse cx="70" cy="85" rx="5" ry="10"/><ellipse cx="92" cy="85" rx="5" ry="10"/></g>

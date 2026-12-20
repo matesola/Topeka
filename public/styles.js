@@ -1,7 +1,7 @@
 const looks=['Plakát','Editorial','Účtenka','Koláž','Galerie'];
 const pictures=new Map();
-const tones=['#ac441b','#5840a2','#be2f1e','#196648','#a32058','#151417'];
-const tints=['#f7edd1','#ebe6f6','#ffebe0','#e4eee6','#fae6e9','#191820'];
+const tones=['#ac441b','#5840a2','#be2f1e','#196648','#a32058','#151417','#1d5a94','#a44a17','#4b6510','#106561','#76561c'];
+const tints=['#f7edd1','#ebe6f6','#ffebe0','#e4eee6','#fae6e9','#191820','#e3eef8','#fbeadc','#eef3db','#e0f2ef','#f5eedf'];
 const mediaSizes=[1350,1920,1080];
 function paint(canvas,data){
 if(data.style===0){basic(canvas,data);return}

@@ -439,3 +439,6 @@ html[data-theme=dark] #top50:hover{background:#4a3c19}
 html[data-theme=dark] #modal .platforms .net:not(:first-child):hover{background:#3a3016}
 html[data-theme=dark] .field .hint:enabled:hover{background:#3d3317;color:var(--ink)}
 }
+/* 11 colours: the swatches wrap, the format picker moves under them when space runs out */
+.prefs{flex-wrap:wrap;row-gap:12px}
+#colors{flex-wrap:wrap;row-gap:10px}
