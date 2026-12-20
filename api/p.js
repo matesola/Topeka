@@ -1,7 +1,7 @@
 // Share page: index.html with the pětka in title, description and preview tags. Validation is the same decode() as /i/ and /c/.
 const {decode}=require('./_lib/code.js');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const SITE='https://www.topetka.cz',V='5';
+const SITE='https://www.topetka.cz',V='6';
 function page(html,d){
   const who=d.author.trim()||'Moje pětka',title=d.title.trim();
   const head=esc(who+': '+title+' 2026');

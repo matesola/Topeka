@@ -4,21 +4,27 @@ const {render,info}=require('./_lib/render.js');
 const {decode}=require('./_lib/code.js');
 function fit(x,text,font,size,max){let s=size;do{x.font=font.replace('S',s);s-=2}while(x.measureText(text).width>max&&s>=24);while(text.length>1&&x.measureText(text).width>max)text=text.slice(0,-2)+'…';return text}
 // Title in up to 3 lines of max px; a word wider than a line is broken inside, the last resort is an ellipsis
-function wrap(x,text,max,rows){
-  let size=120,lines;
-  for(;size>=32;size-=4){
-    x.font='790 '+size+'px Allo';lines=[''];
+// Title in up to 3 lines that fit max px wide and maxH px tall. Whole words first: the size shrinks
+// before any word is broken; breaking inside a word and the ellipsis are last resorts.
+function wrap(x,text,max,rows,maxH){
+  const fit=(size,split,any)=>{
+    x.font='790 '+size+'px Allo';const lines=[''];
     for(const word of text.split(/\s+/)){
       let w=word;
       const t=(lines[lines.length-1]+' '+w).trim();
       if(x.measureText(t).width<=max){lines[lines.length-1]=t;continue}
       if(lines[lines.length-1])lines.push('');
-      while(x.measureText(w).width>max){let k=w.length;while(k>1&&x.measureText(w.slice(0,k)+'-').width>max)k--;lines[lines.length-1]=w.slice(0,k)+'-';lines.push('');w=w.slice(k)}
+      if(x.measureText(w).width>max){
+        if(!split)return null;
+        while(x.measureText(w).width>max){let k=w.length;while(k>1&&x.measureText(w.slice(0,k)+'-').width>max)k--;lines[lines.length-1]=w.slice(0,k)+'-';lines.push('');w=w.slice(k)}
+      }
       lines[lines.length-1]=w;
     }
-    if(lines.length<=rows)return {size,lines};
-  }
-  lines=lines.slice(0,rows);let l=lines[rows-1];while(l&&x.measureText(l+'…').width>max)l=l.slice(0,-1);lines[rows-1]=l+'…';
+    return any||lines.length<=rows&&lines.length*size*1.02<=maxH?lines:null;
+  };
+  for(const split of [false,true])for(let size=120;size>=(split?32:44);size-=4){const lines=fit(size,split);if(lines)return {size,lines}}
+  let lines=fit(32,true,true);
+  if(lines.length>rows){lines=lines.slice(0,rows);let l=lines[rows-1].replace(/-$/,'');while(l&&x.measureText(l+'…').width>max)l=l.slice(0,-1);lines[rows-1]=l+'…'}
   return {size:32,lines};
 }
 module.exports=async(req,res)=>{
@@ -38,8 +44,9 @@ module.exports=async(req,res)=>{
     x.fillStyle='#fff';x.font='720 25px Allo';x.textAlign='center';x.fillText('2026',0,9);x.restore();
     x.fillStyle='#56544d';x.fillText(fit(x,d.author.trim()?d.author.trim()+' · top 5':'Moje top 5','460 Spx Allo',36,560),62,192);
     x.fillStyle=ink;
-    const {size,lines}=wrap(x,d.title.trim(),560,3);
-    const lh=size*1.02,top=330-(lines.length-1)*lh/2;lines.forEach((l,k)=>x.fillText(l,56,top+k*lh));
+    // Title block lives between the signature line (y 192) and "Jaká je tvoje?": centred on 330, never above 232
+    const {size,lines}=wrap(x,d.title.trim(),560,3,180);
+    const lh=size*1.02,top=Math.min(Math.max(232+size*.72,330-(lines.length-1)*lh/2+size*.36),418-(lines.length-1)*lh);lines.forEach((l,k)=>x.fillText(l,56,top+k*lh));
     x.font='460 30px Allo';x.fillStyle='#56544d';x.fillText('Jaká je tvoje?',62,470);
     x.font='780 44px Allo';x.fillStyle=ink;x.fillText('topetka.cz',62,526);
     const ch=574,cw=Math.round(card.width*ch/card.height);
