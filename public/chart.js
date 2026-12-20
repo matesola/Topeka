@@ -94,7 +94,6 @@ function showChart(){
       }else{
         const slot=active.items.findIndex(v=>!v.trim());
         if(slot<0){meter.textContent='Máš pět. Nejdřív jednu odeber.';return}
-        if(!active.lookChosen&&active.items.every(v=>!v.trim()))active.style=4;
         fields[slot].value=r.value;
       }
       sync();update();

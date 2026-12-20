@@ -63,7 +63,7 @@ $('#close').onclick=closeModal;$('#modal').onclick=e=>{if(e.target===$('#modal')
 paths.link='M10 13a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2';
 paths.image='M3 3h18v18H3zM3 17l6-6 7 7m-2-2 3-3 4 4M16 8a1 1 0 1 0 0 .1';
 $$('[data-icon]').forEach(i=>i.innerHTML=icon(i.dataset.icon));$('#hello').innerHTML=hand;
-function sample(n){let [title,art,color,,items,author]=topics[n];return {n,title,art,color,items:items.split('|'),author,style:n===22?4:n===5?3:[0,3,1,2,4][n]??0,format:0,rank:![4,12,14,18].includes(n)}}
+function sample(n){let [title,art,color,,items,author]=topics[n];return {n,title,art,color,items:items.split('|'),author,style:3,format:0,rank:![4,12,14,18].includes(n)}}
 function wave(el){if(!motion.matches)el.animate([{transform:'rotate(0)'},{transform:'rotate(-9deg)'},{transform:'rotate(14deg)'},{transform:'rotate(-5deg)'},{transform:'rotate(5deg)'}],{duration:540,easing:'ease-in-out'})}
 $('#hello').onpointerenter=e=>wave(e.currentTarget);
 for(const n of homeTopics){
@@ -86,7 +86,7 @@ let x,y,t,id=null;el.onpointerdown=e=>{if(id!==null&&el.hasPointerCapture(id))re
 el.onpointercancel=e=>{if(e.pointerId===id)id=null};
 el.onpointerup=e=>{if(e.pointerId!==id)return;id=null;if(Math.abs(e.clientY-y)<65){let dist=e.clientX-x,far=Math.abs(dist);if(far>40||far>18&&far/Math.max(1,e.timeStamp-t)>.2)action(dist<0?1:-1);else if(el.id==='pile'&&far<8)action(1)}}
 }
-swipe($('#pile'),i=>choose(homeTopics[(homeTopics.indexOf(selected)+i+5)%5]));swipe($('#output'),i=>setLook((active.style+i+5)%5));
+swipe($('#pile'),i=>choose(homeTopics[(homeTopics.indexOf(selected)+i+5)%5]));swipe($('#output'),i=>setLook(lookOrder[(lookOrder.indexOf(active.style)+i+5)%5]));
 function allTopics(){
 let c=modal('Vyber si téma');
 function pick(n){closeModal();if(mode==='edit'){
@@ -99,7 +99,7 @@ groups.forEach(([name,arr])=>{let g=make('div','group');c.append(make('h3','',na
 $('#change').onclick=allTopics;
 $('#about').onclick=()=>{
 let c=modal('Jak to funguje?');
-[['Vyber si téma','Filmy, jídlo, malé radosti… nebo si vymysli vlastní.'],['Vyber pět nej','Otevři TOP 50 nebo začni psát. Stačí, že tě to dostalo letos. Film může být klidně z roku 1995. Můžeš sem vložit i celý seznam, každou položku na nový řádek.'],['Dej pětce podobu','Přejeď přes plakát do strany nebo si vyber jeden z pěti stylů. Galerie sama doplní obálky titulů z TOP 50. Klepnutím na obálku ji můžeš stáhnout nebo nahradit vlastní fotkou.'],['Pošli ji dál','Stáhni obrázek nebo pošli odkaz. Kdo ho otevře, uvidí tvou pětku a může si rovnou vytvořit vlastní na stejné téma.']].forEach(([h,p])=>c.append(make('h3','',h),make('p','',p)));
+[['Vyber si téma','Filmy, jídlo, malé radosti… nebo si vymysli vlastní.'],['Vyber pět nej','Otevři TOP 50 nebo začni psát. Stačí, že tě to dostalo letos. Film může být klidně z roku 1995. Můžeš sem vložit i celý seznam, každou položku na nový řádek.'],['Dej pětce podobu','Koláž udělá z každé položky útržek: z filmu vstupenku, ze seriálu videokazetu, z alba desku. Přejeď přes plakát do strany nebo si vyber jeden z pěti stylů. Galerie sama doplní obálky titulů z TOP 50. Klepnutím na obálku ji můžeš stáhnout nebo nahradit vlastní fotkou.'],['Pošli ji dál','Stáhni obrázek nebo pošli odkaz. Kdo ho otevře, uvidí tvou pětku a může si rovnou vytvořit vlastní na stejné téma.']].forEach(([h,p])=>c.append(make('h3','',h),make('p','',p)));
 c.append(make('p','','Pětky i fotky se ukládají jen v tomhle prohlížeči. Odkaz ukáže i obálky z katalogu. Vlastní fotky uvidíš jen v uloženém obrázku. Kdokoli s odkazem ji může přečíst i přeposlat. Kopii odkazu nelze později odvolat.'));
 let details=make('details');details.append(make('summary','','Odkud jsou tipy na rok 2026?'),make('p','','Výběr k 20. 12. 2026. Každá TOP 50 uvádí zdroj a způsob řazení. Obrázky pocházejí z katalogů Kinomaniak, Filmtoro, TVmaze, Apple Music, Deezer, Kosmas, Podcast roku a Steam. Vyhledávání probíhá přímo v prohlížeči.'));
 for(let u of [...new Set([...references,...Object.values(charts).flatMap(x=>x.slice(2).map(y=>y[1]))].map(x=>new URL(x).hostname))]){let a=make('a','source',u.replace(/^www\./,''));a.href=[...references,...Object.values(charts).flatMap(x=>x.slice(2).map(y=>y[1]))].find(x=>new URL(x).hostname===u);a.rel='noreferrer';a.target='_blank';details.append(a)}
@@ -126,7 +126,6 @@ hints.hidden=true;hintField=null;focused=-1;choices=[]
 }
 function pickHint(i){
 let inp=hintField;if(!inp||!choices[i])return;
-if(choices[i].id&&!active.lookChosen&&fields.every(f=>f===inp||!f.value.trim()))active.style=4;
 inp.value=choices[i].value;let n=fields.indexOf(inp);hideHints();sync();
 let next=fields.find((v,j)=>j>n&&!v.value.trim());if(next)next.focus();else inp.blur()
 }
@@ -240,7 +239,8 @@ if(!ready||photoPending){note('Ještě chvilku, připravuju obrázek.');return f
 }
 const formats=['Příspěvek 4:5','Story 9:16','Čtverec 1:1'];
 palette.forEach((v,i)=>{let b=btn('','',()=>{active.color=i;sync()});b.setAttribute('aria-label',colornames[i]);b.title=colornames[i];b.style.setProperty('--color',v);$('#colors').append(b)});
-looks.forEach((name,i)=>{let b=btn(name,'styleChoice',()=>setLook(i));b.setAttribute('aria-label',name);$('#styles').append(b)});
+const lookOrder=[3,0,1,2,4];
+lookOrder.forEach(i=>{let b=btn(looks[i],'styleChoice',()=>setLook(i));b.dataset.look=i;b.setAttribute('aria-label',looks[i]);$('#styles').append(b)});
 function setLook(i){
 active.lookChosen=true;if(active.style===i)return;
 active.style=i;sync();
@@ -257,7 +257,7 @@ function render(){
 $$('.field>span').forEach((el,i)=>el.textContent=active.rank?i+1:'★');
 $('#progress').textContent=active.items.filter(v=>v.trim()).length+' / 5';
 $$('#colors button').forEach((el,i)=>el.setAttribute('aria-pressed',i===active.color));
-$$('#styles button').forEach((el,i)=>el.setAttribute('aria-pressed',i===active.style));
+$$('#styles button').forEach(el=>el.setAttribute('aria-pressed',+el.dataset.look===active.style));
 $('#ratio').textContent=formats[active.format];$('#ratio').insertAdjacentHTML('beforeend',icon('down'));
 $('#look').textContent=active.title||'Moje pětka';
 $('#photos').hidden=active.style!==4;
