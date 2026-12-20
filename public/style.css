@@ -1,6 +1,9 @@
-@font-face{font-family:Allo;src:url('fonts/AlloVariable.woff2') format('woff2');font-style:normal;font-weight:100 900;font-display:swap}
-@font-face{font-family:Allo;src:url('fonts/Allo-Oblique.woff2') format('woff2');font-style:italic;font-weight:400;font-display:swap}
-@font-face{font-family:Allo;src:url('fonts/Allo-BoldOblique.woff2') format('woff2');font-style:italic;font-weight:700;font-display:swap}
+@font-face{font-family:Allo;src:url('fonts/AlloVariable-latin.woff2') format('woff2');font-style:normal;font-weight:100 900;font-display:swap;unicode-range:U+0000-017F,U+0218-021B,U+02C6-02DD,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+2212,U+2605-2606,U+25C6,U+25CF,U+2713}
+@font-face{font-family:Allo;src:url('fonts/AlloVariable.woff2') format('woff2');font-style:normal;font-weight:100 900;font-display:swap;unicode-range:U+0180-0217,U+021C-02C5,U+02DE-1FFF,U+2070-20AB,U+20AD-2121,U+2123-218F,U+2194-2211,U+2213-25C5,U+25C7-25CE,U+25D0-2604,U+2607-2712,U+2714-10FFFF}
+@font-face{font-family:Allo;src:url('fonts/Allo-Oblique-latin.woff2') format('woff2');font-style:italic;font-weight:400;font-display:swap;unicode-range:U+0000-017F,U+0218-021B,U+02C6-02DD,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+2212,U+2605-2606,U+25C6,U+25CF,U+2713}
+@font-face{font-family:Allo;src:url('fonts/Allo-Oblique.woff2') format('woff2');font-style:italic;font-weight:400;font-display:swap;unicode-range:U+0180-0217,U+021C-02C5,U+02DE-1FFF,U+2070-20AB,U+20AD-2121,U+2123-218F,U+2194-2211,U+2213-25C5,U+25C7-25CE,U+25D0-2604,U+2607-2712,U+2714-10FFFF}
+@font-face{font-family:Allo;src:url('fonts/Allo-BoldOblique-latin.woff2') format('woff2');font-style:italic;font-weight:700;font-display:swap;unicode-range:U+0000-017F,U+0218-021B,U+02C6-02DD,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+2212,U+2605-2606,U+25C6,U+25CF,U+2713}
+@font-face{font-family:Allo;src:url('fonts/Allo-BoldOblique.woff2') format('woff2');font-style:italic;font-weight:700;font-display:swap;unicode-range:U+0180-0217,U+021C-02C5,U+02DE-1FFF,U+2070-20AB,U+20AD-2121,U+2123-218F,U+2194-2211,U+2213-25C5,U+25C7-25CE,U+25D0-2604,U+2607-2712,U+2714-10FFFF}
 :root{--ink:#181714;--accent:#ff5435;--paper:#faf9f4;--line:#d5d3ca;--edge:min(6.6vw,108px);color-scheme:light;color:var(--ink);background:var(--paper);font:460 16px Allo,Arial,sans-serif}
 *{box-sizing:border-box}
 html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -84,7 +87,7 @@ dialog .primary{font-size:1.05rem;min-height:48px}
 #editing{margin:24px 0 6px;font-size:3.3rem}
 #prompt{margin-bottom:20px;color:#56544d}
 input:not([type=checkbox]){background:transparent;outline:none;border:none;padding:10px 0;letter-spacing:-.022em;min-width:0;width:100%;border-radius:0}
-input::placeholder{color:#77746c}
+input::placeholder{color:#6b6860}
 .field{display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--line);height:57px}
 .field input{font-size:1.15rem}
 .field span{font:1.7rem Allo;width:26px;text-align:center}

@@ -2,7 +2,25 @@
 const {createCanvas}=require('@napi-rs/canvas');
 const {render,info}=require('./_lib/render.js');
 const {decode}=require('./_lib/code.js');
-function fit(x,text,font,size,max){let s=size;do{x.font=font.replace('S',s);s-=2}while(x.measureText(text).width>max&&s>20);return x.font}
+function fit(x,text,font,size,max){let s=size;do{x.font=font.replace('S',s);s-=2}while(x.measureText(text).width>max&&s>=24);while(text.length>1&&x.measureText(text).width>max)text=text.slice(0,-2)+'…';return text}
+// Title in up to 3 lines of max px; a word wider than a line is broken inside, the last resort is an ellipsis
+function wrap(x,text,max,rows){
+  let size=120,lines;
+  for(;size>=32;size-=4){
+    x.font='790 '+size+'px Allo';lines=[''];
+    for(const word of text.split(/\s+/)){
+      let w=word;
+      const t=(lines[lines.length-1]+' '+w).trim();
+      if(x.measureText(t).width<=max){lines[lines.length-1]=t;continue}
+      if(lines[lines.length-1])lines.push('');
+      while(x.measureText(w).width>max){let k=w.length;while(k>1&&x.measureText(w.slice(0,k)+'-').width>max)k--;lines[lines.length-1]=w.slice(0,k)+'-';lines.push('');w=w.slice(k)}
+      lines[lines.length-1]=w;
+    }
+    if(lines.length<=rows)return {size,lines};
+  }
+  lines=lines.slice(0,rows);let l=lines[rows-1];while(l&&x.measureText(l+'…').width>max)l=l.slice(0,-1);lines[rows-1]=l+'…';
+  return {size:32,lines};
+}
 module.exports=async(req,res)=>{
   const d=decode(req.query.code);
   if(!d){res.statusCode=302;res.setHeader('Location','/og.jpg?v=2');return res.end()}
@@ -15,12 +33,12 @@ module.exports=async(req,res)=>{
     x.fillStyle=accent;x.fillRect(0,H-16,W,16);
     x.fillStyle=ink;x.font='840 46px Allo';x.fillText('topětka',60,92);
     const bw=x.measureText('topětka').width;
-    x.lineWidth=2.5;x.strokeStyle=ink;x.beginPath();x.ellipse(60+bw+52,78,40,20,-0.17,0,Math.PI*2);x.stroke();
-    x.font='650 22px Allo';x.textAlign='center';x.fillText('2026',60+bw+52,86);x.textAlign='left';
-    x.font='460 36px Allo';x.fillStyle='#56544d';x.fillText(d.author.trim()?d.author.trim()+' · top 5':'Moje top 5',62,192);
+    // Same mark as the site header: the year on a small tilted red tile
+    x.save();x.translate(60+bw+40,76);x.rotate(-4*Math.PI/180);x.fillStyle='#ff5435';x.beginPath();x.roundRect(-38,-21,76,42,12);x.fill();
+    x.fillStyle='#fff';x.font='720 25px Allo';x.textAlign='center';x.fillText('2026',0,9);x.restore();
+    x.fillStyle='#56544d';x.fillText(fit(x,d.author.trim()?d.author.trim()+' · top 5':'Moje top 5','460 Spx Allo',36,560),62,192);
     x.fillStyle=ink;
-    const words=d.title.trim().split(/\s+/);let size=120,lines;
-    for(;size>=44;size-=4){x.font='790 '+size+'px Allo';lines=[''];for(const w of words){const t=(lines[lines.length-1]+' '+w).trim();if(x.measureText(t).width<=560||!lines[lines.length-1])lines[lines.length-1]=t;else lines.push(w)}if(lines.length<=3&&lines.every(l=>x.measureText(l).width<=560))break}
+    const {size,lines}=wrap(x,d.title.trim(),560,3);
     const lh=size*1.02,top=330-(lines.length-1)*lh/2;lines.forEach((l,k)=>x.fillText(l,56,top+k*lh));
     x.font='460 30px Allo';x.fillStyle='#56544d';x.fillText('Jaká je tvoje?',62,470);
     x.font='780 44px Allo';x.fillStyle=ink;x.fillText('topetka.cz',62,526);

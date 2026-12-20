@@ -1,6 +1,6 @@
 {
   "framework": null,
-  "buildCommand": "tar -xzf covers.tar.gz -C public",
+  "buildCommand": "tar -xzf covers.tar.gz -C public && node scripts/check.js",
   "outputDirectory": "public",
   "rewrites": [
     {

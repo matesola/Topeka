@@ -33,12 +33,20 @@ let selected=0,mode='home',active=null,collection=[],toastTimer,ready=false,invi
 const storageKey='topetka-2026-v2',mobile=matchMedia('(max-width:800px)'),motion=matchMedia('(prefers-reduced-motion: reduce)');
 const unique=()=>crypto.randomUUID();
 const emptyPhotos=()=>Array(5).fill(null);
+// Stored pětky are checked one by one: a bad record is skipped, missing values get defaults
+function readDraft(d){
+if(!d||typeof d!=='object'||!Number.isInteger(d.n)||d.n<0||d.n>22||!Array.isArray(d.items))return null;
+const s=(v,l)=>typeof v==='string'?v.slice(0,l):'',int=(v,max,def)=>Number.isInteger(v)&&v>=0&&v<=max?v:def;
+const items=[0,1,2,3,4].map(i=>s(d.items[i],64)),photos=[0,1,2,3,4].map(i=>typeof d.photos?.[i]==='string'?d.photos[i]:null);
+return {...d,id:typeof d.id==='string'&&d.id?d.id:crypto.randomUUID(),title:s(d.title,56),items,author:s(d.author,26),bonus:s(d.bonus,64),photos,color:int(d.color,5,0),style:int(d.style,4,3),format:int(d.format,2,0),rank:d.rank!==false}
+}
+function readCollection(a){return Array.isArray(a)?a.map(readDraft).filter(Boolean):[]}
 try{
-let saved=JSON.parse(localStorage.getItem(storageKey));
-if(saved)collection=saved;
+let raw=localStorage.getItem(storageKey),saved=raw&&JSON.parse(raw);
+if(raw){collection=readCollection(saved);if(!Array.isArray(saved)||collection.length!==saved.length)try{localStorage.setItem(storageKey+'-unreadable',raw)}catch{}}
 else{
 let old=JSON.parse(localStorage.getItem('topetka-2026-v1'));
-if(old)collection=[old.draft,...old.collection].filter((d,i,arr)=>d&&arr.findIndex(x=>x?.id===d.id)===i).map(d=>({...d,n:d.n===19?last:d.n}))
+if(old)collection=[old.draft,...old.collection].filter((d,i,arr)=>d&&arr.findIndex(x=>x?.id===d.id)===i).map(d=>({...d,n:d.n===19?last:d.n}));collection=readCollection(collection)
 }
 }catch{}
 const normalize=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
@@ -50,7 +58,12 @@ return {title,info,key:normalize(title),other:normalize(by+' '+aliases),value:v.
 setupCharts();
 const ids=()=>$('#count').textContent=collection.length;
 function count(){ids();$('#count').hidden=!collection.length}
+let saveTimer=0;
+function rememberSoon(){clearTimeout(saveTimer);saveTimer=setTimeout(remember,350)}
+function flushSave(){if(saveTimer)remember()}
+addEventListener('pagehide',flushSave);document.addEventListener('visibilitychange',()=>{if(document.hidden)flushSave()});
 function remember(){
+clearTimeout(saveTimer);saveTimer=0;if(!active)return;
 let item=structuredClone(active);
 collection=[item,...collection.filter(d=>d.id!==item.id)];
 count();let saved=true;
@@ -110,15 +123,16 @@ for(let u of [...new Set([...references,...Object.values(charts).flatMap(x=>x.sl
 c.append(details,btn('Rozumím','primary own',closeModal))
 };
 function show(page){hideHints();mode=page;$('#home').hidden=page!=='home';$('#editor').hidden=page!=='edit';$('#viewer').hidden=page!=='view';$('#editor').classList.remove('visual');window.scrollTo(0,0)}
-function goHome(){if(location.hash)history.replaceState(null,'',location.pathname);show('home');choose(selected,false)}
+function goHome(){flushSave();if(location.hash)history.replaceState(null,'',location.pathname);show('home');choose(selected,false)}
 $('#brand').onclick=goHome;$('#back').onclick=goHome;$('#start').onclick=()=>begin(selected);
-function begin(n,source=null){
+function begin(n,source=null,keep=false){
 let d=sample(n);d.items=Array(5).fill('');d.author='';d.bonus='';if(n===last)d.title='';
 if(source){d.lookChosen=true;for(let k of ['title','style','format','color','rank'])d[k]=source[k]}
-openEditor(d)
+openEditor(d,keep)
 }
-function openEditor(d){
-if(location.hash)history.replaceState(null,'',location.pathname);
+function openEditor(d,keep=false){
+flushSave();
+if(location.hash&&!keep)history.replaceState(null,'',location.pathname);
 active=structuredClone(d);active.id??=unique();active.photos??=emptyPhotos();show('edit');$('#savedNote').textContent='';fillForm();loadPictures(active);
 if(active.n===last&&!active.title)$('#custom').focus({preventScroll:true})
 }
@@ -227,7 +241,7 @@ grip.onpointermove=e=>{
 if(!drag||e.pointerId!==drag.id)return;
 drag.cy=e.clientY;dragTo()
 };
-grip.onpointerup=drop;grip.onpointercancel=grip.onlostpointercapture=e=>drop(e,false);
+grip.onpointerup=drop;grip.onpointercancel=grip.onlostpointercapture=e=>drop(e,true);
 row.append(num,inp,grip);$('#fields').append(row);fields.push(inp)
 }
 $('#custom').oninput=$('#rank').onchange=$('#signature').oninput=$('#bonus').oninput=sync;
@@ -245,7 +259,7 @@ $('#signature').value=active.author;$('#bonus').value=active.bonus||'';$('#rank'
 function sync(){
 active.items=fields.map(f=>f.value);active.author=$('#signature').value.trim();active.bonus=$('#bonus').value.trim();active.rank=$('#rank').checked;
 if(active.n===last)active.title=$('#custom').value.trim();
-if(active.items.some(t=>t.trim())||active.author||active.photos.some(Boolean)||active.n===last&&active.title||collection.some(x=>x.id===active.id))remember();
+if(active.items.some(t=>t.trim())||active.author||active.bonus||active.photos.some(Boolean)||active.n===last&&active.title||collection.some(x=>x.id===active.id))rememberSoon();
 render()
 }
 function valid(){
@@ -278,8 +292,13 @@ $('#ratio').textContent=formats[active.format];$('#ratio').insertAdjacentHTML('b
 $('#look').textContent=active.title||'Moje pětka';
 $('#photos').hidden=active.style!==4;
 if(active.style===4)photoButtons();
-if(ready)paintGallery($('#output'),active)
+paintOutput()
 }
+// The card is painted once per frame and only while it is on screen (on a phone it hides behind Náhled)
+let paintFrame=0,paintDirty=false;
+function paintOutput(){paintDirty=true;if(!paintFrame)paintFrame=requestAnimationFrame(()=>{paintFrame=0;const out=$('#output');if(!ready||mode!=='edit'||!out.getBoundingClientRect().width)return;paintDirty=false;paintGallery(out,active)})}
+new ResizeObserver(()=>{if(paintDirty)paintOutput()}).observe($('#output'));
+document.fonts.addEventListener('loadingdone',()=>{if(ready&&mode==='edit')paintOutput()});
 let dbPromise;
 function photoStore(method,id,val){
 if(!dbPromise)dbPromise=new Promise((ok,no)=>{let req=indexedDB.open('topetka-photos',1);req.onupgradeneeded=()=>req.result.createObjectStore('pictures');req.onsuccess=()=>ok(req.result);req.onerror=()=>no(req.error)});
@@ -330,17 +349,21 @@ const ratio=Math.max(640/image.width,505/image.height);let w=image.width*ratio,h
 cv.getContext('2d').drawImage(image,(640-w)/2,(505-h)/2,w,h);
 let blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.91));let key=unique(),thumb=await fromBlob(blob);
 if(active!==d||mode!=='edit')return;
-pictures.set(key,thumb);let old=d.photos[i];d.photos[i]=key;sync();removePicture(old);
-try{await photoStore('put',key,blob)}catch{note('Fotka zůstane jen do zavření stránky. Stáhni si PNG.')}
+let stored=true;try{await photoStore('put',key,blob)}catch{stored=false}
+if(active!==d||mode!=='edit'){if(stored)photoStore('delete',key).catch(()=>{});return}
+const old=d.photos[i];
+if(!stored&&old){note('Novou fotku se nepodařilo uložit. Zůstává původní.');return}
+pictures.set(key,thumb);d.photos[i]=key;sync();if(old)removePicture(old);
+if(!stored)note('Fotka zůstane jen do zavření stránky. Stáhni si PNG.')
 }catch{note('Fotku nejde otevřít. Zkus JPG, PNG nebo WebP.')}finally{photoPending=false}
 };
 function mine(){
-let c=modal('Moje pětky'),list=collection;
+flushSave();let c=modal('Moje pětky'),list=collection;
 c.append(make('p','',list.length?'Tvoje pětky v tomhle prohlížeči.':'Zatím tu žádná pětka není. Jakmile začneš psát, najdeš ji tady.'));
 list.forEach(d=>{
 let r=make('div','saved'),b=btn('','',()=>{closeModal();openEditor(d)}),v=make('canvas'),s=make('span','',d.title||'Bez názvu');
 let mini=()=>{let cv=make('canvas');paint(cv,d);v.width=140;v.height=140*cv.height/cv.width;v.getContext('2d').drawImage(cv,0,0,v.width,v.height);cv.width=cv.height=1};
-mini();if(d.style===4)Promise.all([preloadCovers(d),loadPictures(d)]).then(mini);
+if(d.style===4)Promise.all([preloadCovers(d),loadPictures(d)]).then(mini);else mini();
 s.append(make('small','',(!d.title||d.items.some(v=>!v.trim())?'Rozepsáno · ':'')+(d.items.find(t=>t.trim())||d.author||'Moje pětka')));b.append(v,s);
 let del=btn('','round',()=>{let m=modal('Smazat pětku?');m.append(make('p','',d.title||'Bez názvu'),btn('Smazat','primary',()=>{collection=collection.filter(x=>x.id!==d.id);try{localStorage.setItem(storageKey,JSON.stringify(collection))}catch{collection=list;mine();return}d.photos?.forEach(removePicture);if(active?.id===d.id)goHome();count();mine()}),btn('Zrušit','quiet deletePhoto',mine))},'trash');del.setAttribute('aria-label','Smazat '+d.title);r.append(b,del);c.append(r)
 });
@@ -430,13 +453,13 @@ if(navigator.share){try{await navigator.share({title:active.title.trim()+' · to
 copyText(text+' '+url,'Odkaz')
 }
 function route(){
-if(location.hash.startsWith('#t=')){try{const raw=location.hash.slice(3);if(raw.length>400||!/^[-_a-zA-Z0-9]+$/.test(raw))throw 0;const title=new TextDecoder().decode(Uint8Array.from(atob(raw.replaceAll('_','/').replaceAll('-','+')),x=>x.charCodeAt(0))).trim();if(!title||title.length>56||/[\x00-\x1F]/.test(title))throw 0;begin(last,{title,style:3,format:0,color:0,rank:true});return}catch{goHome();note('Odkaz na téma je neúplný.');return}}
+if(location.hash.startsWith('#t=')){try{const raw=location.hash.slice(3);if(raw.length>400||!/^[-_a-zA-Z0-9]+$/.test(raw))throw 0;const title=new TextDecoder().decode(Uint8Array.from(atob(raw.replaceAll('_','/').replaceAll('-','+')),x=>x.charCodeAt(0))).trim();if(!title||title.length>56||/[\x00-\x1F]/.test(title))throw 0;begin(last,{title,style:3,format:0,color:0,rank:true},true);return}catch{goHome();note('Odkaz na téma je neúplný.');return}}
 const chartId=Object.keys(charts).find(n=>location.hash==='#'+normalize(charts[n][0]));
-if(chartId!==undefined){begin(+chartId);showChart();return}
+if(chartId!==undefined){begin(+chartId,null,true);showChart();return}
 if(!location.hash.startsWith('#p=')){goHome();return}
 try{
 invitation=decodeLink();let d=invitation;show('view');paintGallery($('#shared'),d);
-$('#shared').setAttribute('aria-label',d.title+' · '+d.items.join(', ')+(d.author?' · '+d.author:''));
+$('#shared').setAttribute('aria-label',(d.author?d.author+': ':'')+d.title+' 2026. '+d.items.map((v,i)=>(d.rank?(i+1)+'. ':'')+v).join(d.rank?'. ':', ')+'.'+(d.bonus?' Čestné uznání: '+d.bonus+'.':''));
 $('#invite').textContent='Stejné téma, tvůj výběr. '+d.title+' · 2026';
 $('#accept').onclick=()=>begin(d.n,d);$('#browse').onclick=()=>{goHome();allTopics()}
 }catch{goHome();note('Odkaz je neúplný. Požádej o přeposlání celé adresy.')}
@@ -446,5 +469,5 @@ choose(0,false);count();
 Promise.all([loadArt(),...['700','italic 400','italic 700'].map(s=>document.fonts.load(s+' 25px Allo').catch(()=>{}))]).then(()=>{ready=true;choose(selected,false);if(mode==='edit')render();else if(location.hash)route()});
 window.addEventListener('storage',e=>{
 if(e.key!==storageKey)return;
-try{let fresh=JSON.parse(e.newValue||'[]');if(Array.isArray(fresh)){collection=fresh;count()}}catch{}
+try{let fresh=JSON.parse(e.newValue||'[]');if(Array.isArray(fresh)){collection=readCollection(fresh);count()}}catch{}
 })
