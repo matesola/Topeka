@@ -8,7 +8,7 @@ const charts={
   6:['Hry','Hry vydané v roce 2026 podle počtu hodnocení na Databázi her. Bez her jen pro PC.', ['Databáze her','https://www.databaze-her.cz/hry/?rozsah=1&rok=2026-2026']]
 };
 const platforms={"Banda":"Prime Video","Carrie":"Prime Video","Reacher":"Prime Video","Neporazitelný":"Prime Video","Na vejšce":"Prime Video","Neagleyová":"Prime Video","Spider-Noir":"Prime Video","Jízda o život":"Prime Video","Mladý Sherlock":"Prime Video","Fallout":"Prime Video","Scarpettová":"Prime Video","Hra o trůny: Rytíř sedmi království":"HBO Max","Urgent":"HBO Max","Lanterns":"HBO Max","Rod draka":"HBO Max","Cesta ven":"HBO Max","Euforie":"HBO Max","Jedna ze sester Bennetových":"HBO Max","Poloviční chlap":"HBO Max","Crystal Lake":"HBO Max","Kohout":"HBO Max","Proud":"HBO Max","Milá Anglie":"HBO Max","Sektor":"HBO Max","Stranger Things":"Netflix","Najdu si tě":"Netflix","Gentlemani":"Netflix","Na východ od ráje":"Netflix","One Piece":"Netflix","Operace Safed Sagar: Indická mise v oblacích":"Netflix","My vás naučíme":"Netflix","Utajené legendy":"Netflix","Monstrum: Příběh Lizzie Borden":"Netflix","SUPERpaka":"Netflix","Radiační poplach":"Netflix","Jo Nesbo's Harry Hole":"Netflix","Karameláska":"Netflix","Cunk on Cinema":"Netflix","Brazílie 70: Třetí hvězda":"Netflix","Umrtvení":"Netflix","Tělo":"Netflix","Východní palác":"Netflix","The Boroughs":"Netflix","Ve při":"Netflix","Bridgertonovi":"Netflix","Pýcha a předsudek":"Netflix","Olověné děti":"Netflix","Silo":"Apple TV","Widow's Bay":"Apple TV","V temnotách":"Apple TV","Malí jasnovidci":"Apple TV","Hvězdné městečko":"Apple TV","Slow Horses":"Apple TV","Ted Lasso":"Apple TV","Star Wars: Maul - Pán stínů":"Disney+","Svědectví":"Disney+","Scrubs: Doktůrci":"Disney+","Posedlost":"Disney+","VisionQuest":"Disney+","Wonder Man":"Disney+","Medvěd":"Disney+","Daredevil: Znovuzrození":"Disney+","Země gangů":"SkyShowtime","Ranč Duttonových":"SkyShowtime","Avatar: Sedm útočišť":"SkyShowtime","The Madison":"SkyShowtime","Monyová":"Oneplay","Buldok z Poděbrad":"Oneplay","Hriech":"Oneplay","My nejsme sekta":"Prima+"};
-const chartKey=n=>n===1?22:n;
+const chartKey=n=>n;
 const coverIndex={},coverCache=new Map(),artUrl=id=>'covers/'+id+'.webp';
 function setupCharts(){
   for(const [key,data] of Object.entries(chartRows)){
@@ -26,7 +26,8 @@ function setupCharts(){
     const extra=n===22?listIndex[1].filter(r=>r.info.includes('album')):listIndex[n]||[];
     listIndex[n]=rows.concat(extra.filter(r=>!index.has(r.key)));
   }
-  listIndex[1]=listIndex[22].concat(listIndex[1].filter(r=>!r.info.includes('album')));
+  // Písně: only songs, the albums have their own topic
+  listIndex[1]=(listIndex[1]||[]).filter(r=>!r.info.includes('album'));
 }
 function matchCover(d,i){return coverIndex[chartKey(d.n)]?.get(normalize(d.items[i]))}
 function coverFor(d,i){return d.photos?.[i]?null:matchCover(d,i)}

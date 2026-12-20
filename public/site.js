@@ -1,7 +1,7 @@
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const topics=[
 ['Filmy','film',0,'Kterých pět filmů ti letos zůstalo v hlavě?','Spasitel|Odyssea|Poberta|Sicario|Duna: Část třetí','Matěj K.'],
-['Hudba','music',1,'Které skladby nebo desky tě letos provázely?','Roads · Portishead|Teardrop · Massive Attack|Nude · Radiohead|Pink Moon · Nick Drake|Holocene · Bon Iver','Bára'],
+['Písně','music',1,'Které písně ti letos hrály v hlavě?','Roads · Portishead|Teardrop · Massive Attack|Nude · Radiohead|Pink Moon · Nick Drake|Holocene · Bon Iver','Bára'],
 ['Knihy','books',3,'Které knížky bys letos půjčil i s věnováním?','Saturnin|Piranesi|Zbabělci|Malý princ|Sto roků samoty','@ctu.v.tramvaji'],
 ['Jídlo','food',4,'Na co máš chuť ještě teď?','Tátova kulajda|Ramen v Berlíně|Langoš u rybníka|Švestky ze zahrady|Nedělní bábovka','Jana P.'],
 ['Zážitky','heart',2,'Do kterých pěti chvil by ses na okamžik vrátil?','První sólo na pódiu|Ráno na Sněžce|Noční koupání|Výlet s dědou|Sníh v Praze','Jakub'],

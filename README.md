@@ -25,10 +25,12 @@ Otevři http://localhost:8000. Web funguje bez účtu a bez databáze. Rozpracov
 - Jeden validátor sdíleného kódu: `api/_lib/code.js` (používají ho `/p/`, `/i/` i `/c/`), v prohlížeči stejná pravidla v `decodeLink()`. Build spouští `node scripts/check.js`: hlídá obálky všech žebříčků a validaci se zvláštními znaky.
 - Písmo: prohlížeč stahuje latinkové podmnožiny `fonts/*-latin.woff2` (vytvořené `pyftsubset` se všemi osami), plné soubory jen pro jiné znaky přes `unicode-range`. Server používá plné soubory.
 - Žebříčky TOP 50 obsahují jen letošní tituly: filmy s českou premiérou 2026, seriály s řadou uvedenou 2026, alba vydaná 2026, knihy jen v 1. vydání 2026 (Kosmas, pole Rok vydání), audioknihy vydané 2026, hry vydané 2026 podle počtu hodnocení na Databázi her, bez her jen pro PC (obálky `d<id>`). Obálky nových knih a audioknih mají id `k<id na Kosmasu>` a jsou v `covers.tar.gz`, archiv obsahuje jen obálky použité v `tops.js`.
-- Našeptávač (`public/catalogue.js`) jde nad rámec TOP 50: alba 2026 z Wikipedie (seznamy alb leden až prosinec), filmy s českou premiérou 2026 (Kinomaniak), knihy v 1. vydání 2026 a audioknihy 2026 (Kosmas), hry 2026 s platformami (Databáze her, doplněno o Steam).
+- Našeptávač (`public/catalogue.js`) jde nad rámec TOP 50: alba 2026 z Wikipedie (seznamy alb leden až prosinec), písně 2026 z playlistů Deezeru (Top Czech Republic, Deník N Česká scéna a další, jen skladby z alb a singlů vydaných 2026), filmy s českou premiérou 2026 (Kinomaniak), knihy v 1. vydání 2026 a audioknihy 2026 (Kosmas), hry 2026 s platformami (Databáze her, doplněno o Steam).
 - Vlastní téma může mít název až 56 znaků. Odkaz `/#t=<kód>` otevře editor s cizím vlastním tématem, ať ho vyplní i ostatní.
 - Sdílení: X, Threads a Facebook jdou přes jejich sdílecí odkazy a náhled si vezmou z OG. Instagram z webu odkaz přijmout neumí, proto tlačítko Instagram vyrobí obrázek do Stories (karta a topetka.cz) a pošle ho přes systémové sdílení, na počítači ho stáhne.
 - Pravidla pro mobil a pohyb: každé `:hover` patří pod `@media(hover:hover) and (pointer:fine)` a má dvojče `:active`. Výšky se počítají v `svh` a `dvh`, nikdy ve `vh`. Pole mají písmo aspoň 16 px. Animuje se jen `transform` a `opacity`, ovládací prvky do 300 ms.
 
 Písmo Allo je přiložené s licencí SIL Open Font License v `public/fonts/Allo-OFL.txt`. Práva k obálkám a plakátům patří jejich držitelům.
 - Tmavý vzhled: proměnné a výjimky v `public/style.css` pod `html[data-theme=dark]`. Výchozí podle systému, volba se pamatuje v `localStorage` (`topetka-theme`), přepínač `#theme` v hlavičce (kolečko s pětkou, den a noc se přelijí úhlopříčkou). Karty ke sdílení se nemění.
+
+- Téma 1 se jmenuje Písně (dřív Hudba). Nemá vlastní TOP 50 a našeptává jen písně, alba mají téma Alba (22).
