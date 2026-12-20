@@ -93,7 +93,7 @@ layer(888,square?56:69,.07,()=>{rect(blackInk,-114,-36,227,77,6);set('2026',0,1,
 layer(532,head*.66,-.045,()=>{ripped(-480,-head*.21,956,head*.428,blackInk,2);set(title.toLocaleUpperCase('cs'),-450,1,897,head*.27,'Narrow',news,'left',-.02,2)});
 const P={white:'#fffdf6',news:news,kraft:'#dcc59c',red:'#e4452d',blue:'#2f4fa8',lemon:'#ffe66b',board:'#20382d',cream:'#efe4c6',brown:'#2b2118'};
 const A=[0,1,2,3,4].filter(k=>k!==(dark?0:color)).map(k=>palette[k]);
-const kind={0:'kino',8:'koncert',10:'misto',11:'cesta',5:'vhs',1:'kazeta',19:'audio',6:'hra',2:'kniha',22:'deska',7:'radio',3:'jidlo',9:'podnik'}[data.n]||'vzkaz';
+const kind={0:'kino',8:'koncert',10:'misto',11:'cesta',5:'stream',1:'kazeta',19:'audio',6:'hra',2:'kniha',22:'deska',7:'radio',3:'jidlo',9:'podnik'}[data.n]||'vzkaz';
 const code=s=>{let x=7;for(const ch of s)x=(Math.imul(x,31)+ch.charCodeAt(0))>>>0;return x};
 let sd=code(title)+data.n*131+color*17;
 const rnd=()=>(sd=(Math.imul(1664525,sd)+1013904223)>>>0)/4294967296;
@@ -183,7 +183,6 @@ vzkaz:()=>[
 {paper:blackInk,ink:news,upper:1,face:'Narrow',tall:.74},
 {paper:A[0],pin:1,rank:'disc',fill:news}]};
 const cases={
-vhs:{end:0,tag:'VHS',rl:'KAZETA',notes:['NEMAZAT!','','CELÁ ŘADA','','PŘETOČ'],shell:['#1c1b1a','#2c2a28','#1c1b1a','#232120','#1c1b1a']},
 kazeta:{end:1,tag:'C-90',rl:'STRANA',notes:['NAHLAS','','VÝBĚR 2026','',''],shell:['#1c1b1a','#e9e4d4','#2c2a28',A[1],'#1c1b1a']},
 audio:{end:1,tag:'AUDIO',rl:'DÍL',notes:['NA CESTU','','','PŘED SPANÍM',''],shell:['#2c2a28','#1c1b1a','#e9e4d4','#1c1b1a',A[1]]},
 hra:{end:2,tag:'SAVE',rl:'SLOT',notes:['HIGH SCORE','','1UP','',''],shell:['#c9c6bd','#2a2928',A[0],'#c9c6bd','#2a2928']}};
@@ -203,6 +202,21 @@ else for(let k=0;k<3;k++)fill(ink1,W-ez*.78,H*.04+k*H*.11,ez*.56,H*.04);
 c.restore();
 if(T.end===2){const u=H*.028,px=rz+lw-H*.16-u*25,py=-H*.05-u*3;for(let n=0;n<3;n++)for(const [a,b,w] of [[1,0,2],[4,0,2],[0,1,7],[1,3,5],[2,4,3],[3,5,1]])fill(n<3-(v%3)?P.red:'#00000022',px+n*u*9+a*u,py+b*u,w*u,u*(b===1?2:1))}
 if(T.notes[v]&&!two)layer(rz+lw-H*.72,-H*.4,-.05,()=>{const w=measure(T.notes[v],'Code',H*.125,.06)+H*.2;fill(P.red,-w/2,-H*.1,w,H*.2);set(T.notes[v],0,1,w,H*.125,'Code',P.white,'center',.06)})
+}
+function tv(x,y,s,col){c.save();c.strokeStyle=col;c.fillStyle=col;c.lineWidth=s*.12;c.lineJoin='round';c.beginPath();c.roundRect(x,y-s*.36,s,s*.66,s*.14);c.stroke();c.beginPath();c.moveTo(x+s*.4,y-s*.17);c.lineTo(x+s*.66,y-s*.03);c.lineTo(x+s*.4,y+.11*s);c.closePath();c.fill();c.fillRect(x+s*.28,y+s*.38,s*.44,s*.1);c.restore()}
+function stream(v,main,no,H,max,hit){
+const paper=[P.white,A[0],'#1c1b1f',P.news,A[1]][v],ink1=light(paper)?blackInk:news,info=hit?.info||'';
+const plat=hit&&typeof platforms!=='undefined'?platforms[hit.title]:'',sn=info.match(/(\d+)\. řad/);
+const tag=sn?'ŘADA '+sn[1]:/^Novinka/.test(info)?'NOVINKA':/^Finále/.test(info)?'FINÁLE':'';
+const rz=H*.9,tz=tag?measure(tag,'Code',H*.13,.08)+H*.5:H*.3,W=wide(main,'',rz+tz+H*.1,max,H,'Heavy');
+body(paper,()=>c.roundRect(0,-H/2,W,H,H*.16));
+circle(ink1,rz/2+H*.05,-H*.03,H*.31);set(no,rz/2+H*.05,-H*.02,H*.42,H*.4,'Heavy',paper,'center');
+const tx=rz+H*.1,tw=W-tx-tz,two=long(main,'',tw,H*.86,'Heavy');
+if(plat&&!two){tv(tx,H*.215,H*.24,ink1);set(plat.toLocaleUpperCase('cs'),tx+H*.33,H*.22,tw-H*.33,H*.16,'Code',ink1,'left',.07)}
+words(main,'',tx,plat&&!two?-H*.1:-H*.04,tw,H*(two?.78:.86),ink1,'Heavy');
+if(tag){const w=tz-H*.3;c.save();c.strokeStyle=ink1;c.lineWidth=2.5;c.beginPath();c.roundRect(W-tz+H*.08,-H*.32,w,H*.24,H*.12);c.stroke();c.restore();set(tag,W-tz+H*.08+w/2,-H*.2,w,H*.13,'Code',ink1,'center',.08)}
+const bx=H*.14,bw=W-H*.28,p=.18+(code(main||'x')%73)/100;
+c.save();c.globalAlpha=.18;fill(ink1,bx,H*.39,bw,H*.045);c.restore();fill(P.red,bx,H*.39,bw*Math.min(1,p),H*.045)
 }
 function disc(v,main,sub,no,H,max){
 const sleeve=[P.news,A[0],blackInk,P.kraft,A[1]][v],lab=[P.red,P.news,tint,P.red,P.news][v],ink1=light(sleeve)?blackInk:news,R=H*.57,sx=R*1.52;
@@ -231,12 +245,14 @@ low=max*[.8,.92,.74,.97,.86][(i+shift+2)%5];
 let main=raw.trim(),sub='';const parts=main.split(' · ');
 if(parts.length===2&&[1,2,19,22].includes(data.n))[main,sub]=parts;
 layer(x0,y,[.02,-.027,.013,-.019,.024][(i+shift)%5],()=>{
-if(cases[kind])spine(cases[kind],v,main,sub,no,H,max);
+const hit=typeof matchCover==='function'?matchCover(data,i):null;
+if(kind==='stream')stream(v,raw.trim(),no,H,max,hit);
+else if(cases[kind])spine(cases[kind],v,main,sub,no,H,max);
 else if(kind==='deska')disc(v,main,sub,no,H,max);
 else if(kind==='radio')dial(v,main,sub,no,H,max);
 else{
-const o={...sets[kind]()[v]},hit=kind==='kino'&&typeof matchCover==='function'?matchCover(data,i):null;
-if(hit?.date&&o.cap)o.cap+=' · '+hit.info.split(' · ')[0];
+const o={...sets[kind]()[v]};
+if(kind==='kino'&&hit?.date&&o.cap)o.cap+=' · '+hit.info.split(' · ')[0];
 piece(o,main,sub,no,H,max)
 }
 })

@@ -174,7 +174,16 @@ if(j<0||j>4||i===j)return;
 hideHints();let vals=fields.map(f=>f.value);vals.splice(j,0,vals.splice(i,1)[0]);active.photos.splice(j,0,active.photos.splice(i,1)[0]);fields.forEach((f,k)=>f.value=vals[k]);sync();
 if(!quiet&&!motion.matches)fields[j].parentNode.animate([{background:'#ffda4255'}, {background:'transparent'}],{duration:420})
 }
-let drag=null;
+let drag=null,edgeRaf=0;
+function dragTo(){
+if(!drag)return;const {i,h,row}=drag;
+let d=drag.cy-drag.y+scrollY-drag.sy;d=drag.d=Math.max(-i*h,Math.min((4-i)*h,d));
+row.style.transform='translateY('+d+'px) scale(1.02)';
+const j=Math.max(0,Math.min(4,i+Math.round(d/h)));if(j!==drag.j){drag.j=j;slide(i,j,h);navigator.vibrate?.(5)}
+cancelAnimationFrame(edgeRaf);
+const vh=window.visualViewport?.height||innerHeight,edge=drag.cy<70?-1:drag.cy>vh-70?1:0;
+if(edge)edgeRaf=requestAnimationFrame(()=>{const before=scrollY;scrollBy(0,edge*9);if(scrollY!==before)dragTo()})
+}
 function slide(i,j,h){
 const at=k=>k===i?j:i<j&&k>i&&k<=j?k-1:j<i&&k>=j&&k<i?k+1:k;
 fields.forEach((f,k)=>{if(k!==i)f.parentNode.style.transform=at(k)===k?'':'translateY('+(at(k)-k)*h+'px)'});
@@ -182,7 +191,7 @@ if(active.rank)$$('.field>span').forEach((el,k)=>el.textContent=at(k)+1)
 }
 function drop(e,cancel=false){
 if(!drag||e.pointerId!==drag.id)return;
-const {i,j,d,h,on}=drag;drag=null;if(!on)return;
+const {i,j,d,h,on}=drag;drag=null;cancelAnimationFrame(edgeRaf);if(!on)return;
 $('#fields').classList.remove('sorting');
 fields.forEach(f=>{f.parentNode.style.transform='';f.parentNode.classList.remove('drag')});
 if(cancel){render();return}
@@ -190,30 +199,32 @@ move(i,j,true);
 const el=fields[j].parentNode,from=d-(j-i)*h;
 if(motion.matches||Math.abs(from)<1)return;
 el.classList.add('drag');
-el.animate([{transform:'translateY('+from+'px) scale(1.015)'},{transform:'none'}],{duration:180,easing:'cubic-bezier(.23,1,.32,1)'}).finished.catch(()=>{}).then(()=>{if(!drag)el.classList.remove('drag')})
+el.animate([{transform:'translateY('+from+'px) scale(1.02)'},{transform:'none'}],{duration:200,easing:'cubic-bezier(.23,1,.32,1)'}).finished.catch(()=>{}).then(()=>{if(!drag)el.classList.remove('drag')})
 }
 for(let i=0;i<5;i++){
-let row=make('div','field'),inp=make('input'),controls=make('div'),num=make('span');
+let row=make('div','field'),inp=make('input'),num=make('span');
 inp.maxLength=64;inp.setAttribute('aria-label','Položka '+(i+1));inp.setAttribute('enterkeyhint','next');inp.autocomplete='off';inp.autocorrect='off';inp.spellcheck=false;
 inp.oninput=e=>{sync();if(!e.isComposing)suggest(inp)};
 inp.onfocus=()=>{if(hintField!==inp)hideHints()};
 inp.onblur=()=>{setTimeout(()=>{if(hintField===inp&&document.activeElement!==inp)hideHints()},140)};
 inp.onkeydown=e=>onKey(e,i);inp.onpaste=e=>paste(e,i);
-num.title='Přetáhni a změň pořadí';
-num.onpointerdown=e=>{if(drag||e.button>0)return;drag={id:e.pointerId,i,j:i,d:0,y:e.clientY,h:row.offsetHeight,on:false};num.setPointerCapture(e.pointerId);hideHints()};
-num.onpointermove=e=>{
-if(!drag||e.pointerId!==drag.id)return;
-let d=e.clientY-drag.y,h=drag.h;
-if(!drag.on){if(Math.abs(d)<4)return;drag.on=true;$$('.field.drag').forEach(el=>el.classList.remove('drag'));row.classList.add('drag');$('#fields').classList.add('sorting')}
-d=drag.d=Math.max(-i*h,Math.min((4-i)*h,d));
-row.style.transform='translateY('+d+'px) scale(1.015)';
-let j=Math.max(0,Math.min(4,i+Math.round(d/h)));if(j!==drag.j){drag.j=j;slide(i,j,h)}
+const grip=btn('','grip',null,'grip');
+grip.setAttribute('aria-label','Přesunout položku '+(i+1)+'. Táhni, nebo použij šipky.');grip.title='Táhni a změň pořadí';
+grip.onkeydown=e=>{const dir=e.key==='ArrowUp'?-1:e.key==='ArrowDown'?1:0;if(!dir||i+dir<0||i+dir>4)return;e.preventDefault();move(i,i+dir);fields[i+dir].parentNode.querySelector('.grip').focus()};
+grip.onpointerdown=e=>{
+if(drag||e.button>0)return;e.preventDefault();
+drag={id:e.pointerId,i,j:i,d:0,y:e.clientY,sy:scrollY,h:row.offsetHeight,on:true,row};
+grip.setPointerCapture(e.pointerId);hideHints();
+if(fields.includes(document.activeElement))document.activeElement.blur();
+$$('.field.drag').forEach(el=>el.classList.remove('drag'));row.classList.add('drag');$('#fields').classList.add('sorting');
+row.style.transform='scale(1.02)';navigator.vibrate?.(8);
 };
-num.onpointerup=drop;num.onpointercancel=num.onlostpointercapture=e=>drop(e,true);
-for(let dir of [-1,1]){
-let b=btn('','',()=>move(i,i+dir),dir===1?'down':'up');
-b.disabled=i+dir<0||i+dir>4;b.setAttribute('aria-label','Přesunout položku '+(i+1)+(dir===1?' dolů':' nahoru'));controls.append(b)}
-row.append(num,inp,controls);$('#fields').append(row);fields.push(inp)
+grip.onpointermove=e=>{
+if(!drag||e.pointerId!==drag.id)return;
+drag.cy=e.clientY;dragTo()
+};
+grip.onpointerup=drop;grip.onpointercancel=grip.onlostpointercapture=e=>drop(e,false);
+row.append(num,inp,grip);$('#fields').append(row);fields.push(inp)
 }
 $('#custom').oninput=$('#rank').onchange=$('#signature').oninput=sync;
 $('#custom').onkeydown=e=>{if(e.key==='Enter')fields[0].focus()};

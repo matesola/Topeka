@@ -16,7 +16,7 @@ Otevři http://localhost:8000. Web funguje bez účtu a bez databáze. Rozpracov
 ## Údržba
 
 - Žebříčky jsou v `public/tops.js`, zdroje a způsob řazení v `public/chart.js`. Data jsou z 20. prosince 2026.
-- Výchozí styl je Koláž. Z každé položky dělá útržek podle tématu: vstupenky, videokazety, desky, katalogizační lístky, stupnici rádia, cartridge, cenovky a vzkazy. Sady a popisky jsou v `public/styles.js` v objektech `sets` a `cases`, přiřazení tématu k sadě v proměnné `kind`. Všechny názvy na útržcích jsou smyšlené.
+- Výchozí styl je Koláž. Z každé položky dělá útržek podle tématu: vstupenky, videokazety, desky, katalogizační lístky, stupnici rádia, cartridge, cenovky a vzkazy. Sady a popisky jsou v `public/styles.js` v objektech `sets` a `cases`, přiřazení tématu k sadě v proměnné `kind`. Seriály jsou dlaždice se jménem platformy a obecným piktogramem obrazovky, bez log. Platformy pro TOP 50 seriálů jsou v `public/chart.js` v objektu `platforms` (k 20. 12. 2026, zdroje Filmtoro, Kinobox, JustWatch). Všechny názvy na útržcích jsou smyšlené.
 - Náhledy obálek jsou v archivu `covers.tar.gz`. Po úpravě obrázků archiv obnov příkazem `tar -czf covers.tar.gz -C public covers`.
 - Vercel sestaví statický web podle `vercel.json`. Produkční větev je `main`.
 - Obrázek pro sdílení je `public/og.jpg` (1200 × 630). Adresa webu je v `public/index.html` v `canonical`, `og:url`, `og:image` a `twitter:image`. Při změně domény ji přepiš na všech čtyřech místech.

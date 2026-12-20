@@ -26,6 +26,7 @@ download:'M12 3v12m-5-5 5 5 5-5M3 16v5h18v-5',
 copy:'M8 8h13v13H8zM15 5V3H3v12h2',
 type:'M3 7V4h12v3M9 4v16M5 20h8M14 11h7M17.5 11v9M15 20h5',
 eye:'M2 12q10-16 20 0-10 16-20 0Zm13 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
+grip:'M5 9h14M5 15h14',
 trash:'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7'
 };
 function icon(key){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[key]+'"/></svg>'}

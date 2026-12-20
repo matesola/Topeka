@@ -7,6 +7,7 @@ const charts={
   7:['Podcasty','Podle počtu hlasů v anketě Podcast roku 2026 mezi soukromými podcasty.', ['Podcast roku','https://www.podcastroku.cz/']],
   6:['Hry','Placené novinky na Steamu podle odhadovaných tržeb v roce 2026.', ['GameStats','https://gamestats.ai/steam-sales/2026']]
 };
+const platforms={"Banda":"Prime Video","Carrie":"Prime Video","Reacher":"Prime Video","Neporazitelný":"Prime Video","Na vejšce":"Prime Video","Neagleyová":"Prime Video","Spider-Noir":"Prime Video","Jízda o život":"Prime Video","Mladý Sherlock":"Prime Video","Fallout":"Prime Video","Scarpettová":"Prime Video","Hra o trůny: Rytíř sedmi království":"HBO Max","Urgent":"HBO Max","Lanterns":"HBO Max","Rod draka":"HBO Max","Cesta ven":"HBO Max","Euforie":"HBO Max","Jedna ze sester Bennetových":"HBO Max","Poloviční chlap":"HBO Max","Crystal Lake":"HBO Max","Kohout":"HBO Max","Proud":"HBO Max","Milá Anglie":"HBO Max","Sektor":"HBO Max","Stranger Things":"Netflix","Najdu si tě":"Netflix","Gentlemani":"Netflix","Na východ od ráje":"Netflix","One Piece":"Netflix","Operace Safed Sagar: Indická mise v oblacích":"Netflix","My vás naučíme":"Netflix","Utajené legendy":"Netflix","Monstrum: Příběh Lizzie Borden":"Netflix","SUPERpaka":"Netflix","Radiační poplach":"Netflix","Jo Nesbo's Harry Hole":"Netflix","Karameláska":"Netflix","Cunk on Cinema":"Netflix","Brazílie 70: Třetí hvězda":"Netflix","Umrtvení":"Netflix","Tělo":"Netflix","Východní palác":"Netflix","The Boroughs":"Netflix","Ve při":"Netflix","Bridgertonovi":"Netflix","Pýcha a předsudek":"Netflix","Olověné děti":"Netflix","Silo":"Apple TV","Widow's Bay":"Apple TV","V temnotách":"Apple TV","Malí jasnovidci":"Apple TV","Hvězdné městečko":"Apple TV","Slow Horses":"Apple TV","Ted Lasso":"Apple TV","Star Wars: Maul - Pán stínů":"Disney+","Svědectví":"Disney+","Scrubs: Doktůrci":"Disney+","Posedlost":"Disney+","VisionQuest":"Disney+","Wonder Man":"Disney+","Medvěd":"Disney+","Daredevil: Znovuzrození":"Disney+","Země gangů":"SkyShowtime","Ranč Duttonových":"SkyShowtime","Avatar: Sedm útočišť":"SkyShowtime","The Madison":"SkyShowtime","Monyová":"Oneplay","Buldok z Poděbrad":"Oneplay","Hriech":"Oneplay","My nejsme sekta":"Prima+"};
 const chartKey=n=>n===1?22:n;
 const coverIndex={},coverCache=new Map(),artUrl=id=>'covers/'+id+'.webp';
 function setupCharts(){
@@ -99,7 +100,7 @@ function showChart(){
       sync();update();
     });
     const desc=make('span','entryText'),sign=make('span','sign','+');
-    desc.append(make('strong','',r.title),make('small','',r.info));
+    desc.append(make('strong','',r.title),make('small','',r.info+(n===5&&platforms[r.title]?' · '+platforms[r.title]:'')));
     button.append(make('span','place',String(r.pos).padStart(2,'0')),thumb(r),desc,sign);
     return {r,button,sign}
   });
