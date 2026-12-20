@@ -5,7 +5,7 @@ const tints=['#f7edd1','#ebe6f6','#ffebe0','#e4eee6','#fae6e9','#191820'];
 const mediaSizes=[1350,1920,1080];
 function paint(canvas,data){
 if(data.style===0){basic(canvas,data);return}
-let {items,author,rank,color,style,format}=data;
+let {items,author,rank,color,style,format}=data,bonus=(data.bonus||'').trim(),bx=bonus?(format===2?50:60):0;
 let title=data.title.trim()||'Moje pětka',square=format===2,story=format===1,dark=color===5;
 const H=mediaSizes[format],h=story?1490:H;
 canvas.width=1080;canvas.height=H;
@@ -36,7 +36,7 @@ const grainIt=(alpha=1)=>{c.save();c.resetTransform();c.globalAlpha=alpha;c.fill
 fill(base,0,0,1080,H);
 if(story)c.translate(0,215);
 if(style===1){
-let head=square?277:355,foot=h-(square?120:156),step=(foot-head)/5;
+let head=square?277:355,foot=h-(square?120:156),step=(foot-head-bx)/5;
 line(accent,60,44,1020,5);line(accent,60,54,1020,1.5);
 set('TOPĚTKA',65,96,310,33,'Heavy',accent,'left',.17);
 set('◆',540,97,46,26,'Book',accent,'center');
@@ -51,6 +51,7 @@ if(v.trim())set(v.trim(),540,y,790,Math.min(72,step*.49),'Book',black,'center',-
 else blank(315+i%2*60,y,450-i%2*120,accent)
 });
 line(accent,60,foot,1020,2);
+if(bonus){c.save();c.globalAlpha=.8;set('Čestné uznání: '+bonus,540,foot-bx/2,880,square?31:36,'Italic',accent,'center',-.01);c.restore()}
 set(author||'Můj výběr',540,(foot+h)/2-12,850,54,'Italic',accent,'center');
 line(accent,60,h-33,1020,5);
 grainIt(.7)
@@ -61,7 +62,7 @@ let x=96,w=888,top=55,end=h-55;
 c.save();c.beginPath();c.moveTo(x,top);for(let n=0;n<37;n++){let sx=x+n*24;c.lineTo(sx+12,top-12);c.lineTo(sx+24,top)}
 for(let n=37;n>0;n--){let sx=x+n*24;c.lineTo(sx,end);c.lineTo(sx-12,end+12);c.lineTo(sx-24,end)}
 c.closePath();c.fillStyle='#fffcf2';c.shadowColor='#210d0529';c.shadowBlur=22;c.shadowOffsetY=12;c.fill();c.restore();
-let head=square?280:341,foot=h-(square?300:348),step=(foot-head)/5;
+let head=square?280:341,foot=h-(square?300:348),step=(foot-head-bx)/5;
 set('topětka',150,top+62,340,65,'Heavy',ink,'left',-.03);set('ROK 2026',929,top+60,350,34,'Code',ink,'right');
 line(ink,151,top+116,929,3,[14,10]);
 set(title.toLocaleUpperCase('cs'),540,(head+top+116)/2,775,square?59:82,'Narrow',ink,'center',.015,2);
@@ -73,6 +74,7 @@ if(v.trim())set(v.trim(),258,y,669,Math.min(53,step*.52),'Code',ink,'left',-.015
 else blank(258,y,330+(i%3)*78,ink)
 });
 line(ink,151,foot,929,3,[14,10]);
+if(bonus){c.save();c.globalAlpha=.75;set('+ čestné uznání: '+bonus,151,foot-bx/2,778,square?27:31,'Code',ink,'left',.02);c.restore()}
 set('CELKEM',151,foot+47,405,46,'Code',ink);
 set(String(items.filter(x=>x.trim()).length)+' / 5',929,foot+47,235,46,'Code',ink,'right');
 line(ink,151,foot+92,929,3);
@@ -82,7 +84,7 @@ for(let i=238;i<842;){seed=(Math.imul(1664525,seed)+1013904223)>>>0;let bar=3+se
 grainIt(.85)
 }
 if(style===3){
-const tint=dark?'#19191b':palette[color],blackInk='#141414',news='#f8f6e9',fg2=dark?news:blackInk,slab=dark?'#38373d':blackInk,head=square?286:358,foot=h-(square?135:185),step=(foot-head)/5;
+const tint=dark?'#19191b':palette[color],blackInk='#141414',news='#f8f6e9',fg2=dark?news:blackInk,slab=dark?'#38373d':blackInk,head=square?286:358,foot=h-(square?135:185),step=(foot-head-bx)/5;
 fill(tint,0,-220,1080,H+440);
 function ripped(x,y,w,z,col,seed){
 c.save();c.beginPath();c.moveTo(x,y);for(let i=0;i<w;i+=7)c.lineTo(x+i,y+Math.sin(i*seed)*3);c.lineTo(x+w,y);c.lineTo(x+w,y+z);
@@ -257,12 +259,13 @@ piece(o,main,sub,no,H,max)
 }
 })
 });
+if(bonus)layer(94,foot-bx/2+2,.018,()=>{const t='Čestné uznání: '+bonus,w=Math.min(760,measure(t,'Book',32,-.01)+40);fill('#00000026',3,-20,w,46);fill(news,0,-23,w,46);fill('#ffffff99',w-34,-31,48,16);c.save();c.globalAlpha=.8;set(t,20,0,w-40,32,'Book',blackInk,'left',-.01);c.restore()});
 layer(69,foot+50,-.07,()=>{set('★ ★ ★ ★ ★',0,0,335,44,'Heavy',fg2);line(fg2,0,39,324,8)});
 layer(989,foot+40,-.042,()=>set(author||'Moje pětka',0,0,561,61,'Note',fg2,'right'));
 grainIt(1)
 }
 if(style===4){
-const head=square?230:278,foot=h-(square?109:136),step=(foot-head)/5;
+const head=square?230:278,foot=h-(square?109:136),step=(foot-head-bx)/5;
 fill(dark?'#151519':'#fffdf7',0,-220,1080,H+440);
 fill(palette[color],0,-220,1080,head+217);
 set('topětka   /   2026',54,54,760,38,'Code',black);
@@ -294,6 +297,7 @@ set(parts[1],tx,y+step*.77,width,Math.min(39,step*.225),'Regular',black,'left',-
 else blank(tx,y+step*.5,381-i%2*85,black);
 line(black,tx,y+step,1026,1.8)
 });
+if(bonus){c.save();c.globalAlpha=.72;set('Čestné uznání: '+bonus,54,foot-bx/2,970,square?30:34,'Book',black,'left',-.01);c.restore()}
 set(author||'Moje galerie',1024,(foot+h)/2,720,51,'Heavy',black,'right');
 for(let i=0;i<5;i++)fill(palette[(i+color)%6],54+38*i,(foot+h)/2-15,32,32)
 }

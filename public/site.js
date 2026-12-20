@@ -109,7 +109,7 @@ function show(page){hideHints();mode=page;$('#home').hidden=page!=='home';$('#ed
 function goHome(){if(location.hash)history.replaceState(null,'',location.pathname);show('home');choose(selected,false)}
 $('#brand').onclick=goHome;$('#back').onclick=goHome;$('#start').onclick=()=>begin(selected);
 function begin(n,source=null){
-let d=sample(n);d.items=Array(5).fill('');d.author='';if(n===last)d.title='';
+let d=sample(n);d.items=Array(5).fill('');d.author='';d.bonus='';if(n===last)d.title='';
 if(source){d.lookChosen=true;for(let k of ['title','style','format','color','rank'])d[k]=source[k]}
 openEditor(d)
 }
@@ -226,7 +226,8 @@ drag.cy=e.clientY;dragTo()
 grip.onpointerup=drop;grip.onpointercancel=grip.onlostpointercapture=e=>drop(e,false);
 row.append(num,inp,grip);$('#fields').append(row);fields.push(inp)
 }
-$('#custom').oninput=$('#rank').onchange=$('#signature').oninput=sync;
+$('#custom').oninput=$('#rank').onchange=$('#signature').oninput=$('#bonus').oninput=sync;
+$('#bonus').onkeydown=e=>{if(e.key==='Enter')$('#signature').focus()};
 $('#custom').onkeydown=e=>{if(e.key==='Enter')fields[0].focus()};
 $('#signature').onkeydown=e=>{if(e.key==='Enter'){e.target.blur();if(mobile.matches)$('#see').click()}};
 function fillForm(){
@@ -235,10 +236,10 @@ chartButton(n);$('#editing').textContent=name;$('#prompt').textContent=tip;$('#c
 fields.forEach((el,i)=>{el.value=active.items[i];el.placeholder=examples.split('|')[i];
 if(listIndex[n]){el.setAttribute('role','combobox');el.setAttribute('aria-autocomplete','list');el.setAttribute('aria-controls','hints');el.setAttribute('aria-expanded','false')}
 else for(let k of ['role','aria-autocomplete','aria-controls','aria-expanded'])el.removeAttribute(k)});
-$('#signature').value=active.author;$('#rank').checked=active.rank;render()
+$('#signature').value=active.author;$('#bonus').value=active.bonus||'';$('#rank').checked=active.rank;render()
 }
 function sync(){
-active.items=fields.map(f=>f.value);active.author=$('#signature').value.trim();active.rank=$('#rank').checked;
+active.items=fields.map(f=>f.value);active.author=$('#signature').value.trim();active.bonus=$('#bonus').value.trim();active.rank=$('#rank').checked;
 if(active.n===last)active.title=$('#custom').value.trim();
 if(active.items.some(t=>t.trim())||active.author||active.photos.some(Boolean)||active.n===last&&active.title||collection.some(x=>x.id===active.id))remember();
 render()
@@ -342,7 +343,7 @@ let del=btn('','round',()=>{let m=modal('Smazat pětku?');m.append(make('p','',d
 c.append(btn('Nová pětka','primary own',()=>{goHome();allTopics()},'add'))
 }
 $('#mine').onclick=mine;
-function textVersion(){return active.title+' · 2026\n\n'+active.items.map((s,i)=>(active.rank?i+1+'. ':'• ')+s.trim()).join('\n')+(active.author?'\n\n'+active.author:'')+'\n#topětka'}
+function textVersion(){return active.title+' · 2026\n\n'+active.items.map((s,i)=>(active.rank?i+1+'. ':'• ')+s.trim()).join('\n')+(active.bonus?.trim()?'\n(čestné uznání: '+active.bonus.trim()+')':'')+(active.author?'\n\n'+active.author:'')+'\n#topětka'}
 function filename(){return 'topetka-2026-'+normalize(active.title).replaceAll(' ','-')+'.png'}
 async function png(){
 const d=structuredClone(active);
@@ -383,17 +384,17 @@ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(
 }
 $('#download').onclick=download;
 function encodeLink(){
-let a=active,arr=[a.n,a.title,a.items.map(s=>s.trim()),a.author,a.color,a.style,a.format,+a.rank];
+let a=active,arr=[a.n,a.title,a.items.map(s=>s.trim()),a.author,a.color,a.style,a.format,+a.rank];if(a.bonus?.trim())arr.push(a.bonus.trim());
 let code=btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(arr)))).replaceAll('/','_').replaceAll('+','-').replaceAll('=','');
 return location.origin+'/p/'+code
 }
 function decodeLink(){
 let raw=location.hash.slice(3);if(raw.length>3800||!/^[-_a-zA-Z0-9]+$/.test(raw))throw Error();
 let bytes=Uint8Array.from(atob(raw.replaceAll('_','/').replaceAll('-','+')),x=>x.charCodeAt(0));
-let [n,title,items,author,color,style,format,rank]=JSON.parse(new TextDecoder().decode(bytes));
+let [n,title,items,author,color,style,format,rank,bonus='']=JSON.parse(new TextDecoder().decode(bytes));
 let str=(v,l)=>typeof v==='string'&&v.length<=l&&!/[\x00-\x1F]/.test(v);
-if(![n,color,style,format,rank].every((v,i)=>Number.isInteger(v)&&v>=0&&v<=[topics.length-1,5,4,2,1][i])||!str(title,56)||!title.trim()||!str(author,26)||!Array.isArray(items)||items.length!==5||!items.every(x=>str(x,64)&&x.trim()))throw Error();
-return {n,title,items,author,color,style,format,rank:!!rank,art:topics[n][1]}
+if(![n,color,style,format,rank].every((v,i)=>Number.isInteger(v)&&v>=0&&v<=[topics.length-1,5,4,2,1][i])||!str(bonus,64)||!str(title,56)||!title.trim()||!str(author,26)||!Array.isArray(items)||items.length!==5||!items.every(x=>str(x,64)&&x.trim()))throw Error();
+return {n,title,items,author,color,style,format,rank:!!rank,bonus,art:topics[n][1]}
 }
 async function copyText(s,title){
 try{await navigator.clipboard.writeText(s);closeModal();note(title==='Odkaz'?'Odkaz na pětku je ve schránce.':'Text je ve schránce.')}catch{let m=modal(title+' ke zkopírování'),t=make('textarea');t.value=s;m.append(t);t.select()}

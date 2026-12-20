@@ -58,7 +58,7 @@ const gx=grain.getContext('2d'),noise=gx.createImageData(260,260);
 for(let i=0;i<noise.data.length;i+=4){let n=Math.random()*255;noise.data.set([n,n,n,Math.random()*21],i)}
 gx.putImageData(noise,0,0);
 function basic(canvas,data){
-const {items,title,author,color,style,format,rank,art}=data;
+const {items,title,author,color,style,format,rank,art}=data,bonus=(data.bonus||'').trim();
 const H=[1350,1920,1080][format], width=1080, dark=color===5, fg=dark?paper:ink, bg=palette[color];
 canvas.width=width;canvas.height=H;
 const c=canvas.getContext('2d');c.fillStyle=bg;c.fillRect(0,0,width,H);
@@ -75,7 +75,7 @@ c.fillText(s,x,y,max);c.restore();
 function star(x,y,r){c.beginPath();for(let i=0;i<10;i++){let a=Math.PI*i/5-1.57,rad=i%2?r*.48:r;c.lineTo(x+Math.cos(a)*rad,y+Math.sin(a)*rad)}c.closePath();c.fill()}
 const square=format===2,story=format===1,book=style===1, offset=story?213:0;
 c.translate(0,offset);
-const top=square?75:99, start=square?295:393, step=square?129:story?178:156, bottom=start+step*5;
+const top=square?75:99, start=square?295:393, step0=square?129:story?178:156, bottom=start+step0*5, step=bonus?step0-(square?11:12):step0;
 
 txt('topětka',59,top, square?53:64,'Heavy',300,-.025,0);
 c.save();c.translate(911,top-18);c.rotate(-.08);txt('2026',0,17,50,'Code',165,-.04,0,'center');c.lineWidth=4;c.beginPath();c.ellipse(0,0,99,42,0,0,2*Math.PI);c.stroke();c.restore();
@@ -110,6 +110,7 @@ else parts.forEach((t,j)=>txt(t,195,mid+fs*(j*.74-.14),fs*.71,face,817,-.035))
 }else{c.save();c.globalAlpha=.22;line(198,mid,525+(i%3)*93,6);c.restore()}
 line(63,start+(i+1)*step,1017,i===4?5:2.5);
 });
+if(bonus){c.save();c.globalAlpha=.78;txt('Čestné uznání: '+bonus,66,bottom-(square?13:15),square?31:36,'Book',950,-.01,0);c.restore()}
 const foot=bottom+(square?77:92);
 for(let k=0;k<5;k++)star(88+k*60,foot,27);
 c.translate(1012,foot+14);c.rotate(-.046);txt(author||'Moje pětka',0,0,square?55:60,'Note',600,-.02,0,'right');
