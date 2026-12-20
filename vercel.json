@@ -1,0 +1,14 @@
+{
+  "framework": null,
+  "buildCommand": "tar -xzf covers.tar.gz -C public",
+  "outputDirectory": "public",
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "Referrer-Policy", "value": "no-referrer" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" }
+      ]
+    }
+  ]
+}

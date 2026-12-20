@@ -1,0 +1,369 @@
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const topics=[
+['Filmy','film',0,'Kterých pět filmů ti letos zůstalo v hlavě?','Spasitel|Odyssea|Poberta|Sicario|Duna: Část třetí','Matěj K.'],
+['Hudba','music',1,'Které skladby nebo desky tě letos provázely?','Roads · Portishead|Teardrop · Massive Attack|Nude · Radiohead|Pink Moon · Nick Drake|Holocene · Bon Iver','Bára'],
+['Knihy','books',3,'Které knížky bys letos půjčil i s věnováním?','Saturnin|Piranesi|Zbabělci|Malý princ|Sto roků samoty','@ctu.v.tramvaji'],
+['Jídlo','food',4,'Na co máš chuť ještě teď?','Tátova kulajda|Ramen v Berlíně|Langoš u rybníka|Švestky ze zahrady|Nedělní bábovka','Jana P.'],
+['Zážitky','heart',2,'Do kterých pěti chvil by ses na okamžik vrátil?','První sólo na pódiu|Ráno na Sněžce|Noční koupání|Výlet s dědou|Sníh v Praze','Jakub'],
+['Seriály','film',1,'U čeho nešlo zůstat u jednoho dílu?','Odloučení|Slow Horses|Kancl|Medvěd|Diplomatka','Olda'],
+['Hry','star',3,'Do kterých světů ses rád vracel?','Hades|Dave the Diver|Celeste|Portal 2|Stardew Valley','Jirka'],
+['Podcasty','music',4,'Kdo ti dělal společnost ve sluchátkách?','Vinohradská 12|Přepište dějiny|Vlevo dole|Opravdové zločiny|Balanc','Petra'],
+['Koncerty','music',2,'Kde ti letos naskočila husí kůže?','Jazz ve sklepě|Kapela na náplavce|Ségřin první koncert|Busker v Lisabonu|Sbor na náměstí','Iva'],
+['Podniky','food',3,'Kam bys vzal nejlepší kamarády?','Bistro za rohem|Pekárna u mostu|Kafe na trhu|Hospoda na kopci|Zmrzlina v přístavu','Eva'],
+['Místa','star',0,'Která místa si chceš uchovat v paměti?','Azory|Lavička pod Petřínem|Vídeň v dešti|Babiččina kuchyň|Kokořínsko','@misa'],
+['Cesty','star',1,'Které výlety stály za to?','Vlakem k Baltu|Lužnice na kánoi|Pěšky přes Brdy|S mámou do Říma|Pod stan na Šumavu','Jan'],
+['Malé radosti','heart',4,'Pět drobností, které ti letos zlepšovaly den.','Čisté povlečení|Kafe na balkoně|Pes v peřinách|Dopis od mámy|Cesta domů pěšky','Magda'],
+['Objevy','star',0,'Co jsi letos zkusil poprvé a už si to necháš?','Domácí kimči|Plavání za svítání|Noční vlaky|Audioknihy|Keramika','Tomáš'],
+['Lidi','heart',3,'Kdo ti letos udělal život hezčí?','Brácha|Tereza|Parta od vody|Paní z pekárny|Děda','Anička'],
+['Poprvé','star',2,'Co se ti letos stalo úplně poprvé?','Sám v kině|Na surfu|Dort bez receptu|Na pódiu|Vlastní klíče','Petr'],
+['Hlášky','star',1,'Které věty u vás letos zlidověly?','A máš na to mapu?|Vem si radši dva.|To rozchodíme.|Kdo snědl středu?|Už jen jeden díl.','Mája'],
+['Přešlapy','heart',2,'Čemu se už dneska dokážeš zasmát?','Vlak opačným směrem|Sůl do bábovky|Odpovědět všem|Dovolená bez plavek|Klíče v lednici','David'],
+['Ještě jednou','heart',0,'Co by sis z roku 2026 klidně zopakoval?','Týden bez signálu|Půlnoční palačinky|Tancování v kuchyni|První výplata|Prázdné kino','Alena'],
+['Audioknihy','books',1,'Kterých pět příběhů ti letos znělo v uších?','Hořím|Páté jablko|Vlk a dýka|Štvanice|Jak se dělá zoo','Klára'],
+['Aplikace','star',3,'Kterých pět aplikací sis nechal na první obrazovce?','Mapy.com|Sváťa|BOOKITCA|Fotky|Poznámky','Karel'],
+['Vlastní téma','star',1,'Vymysli název a doplň pět položek.','První položka|Druhá položka|Třetí položka|Čtvrtá položka|Pátá položka',''],
+['Alba','music',4,'Které desky sis letos pouštěl pořád dokola?','The Mountain · Gorillaz|Popstar · Tinashe|Dopamine Chamber · Fontaines D.C.|Sexistential · Robyn|Inferno · Boards of Canada','Bára']
+];
+const last=21,homeTopics=[0,5,22,2,4],groups=[['Kultura',[0,5,22,1,2,19,6,7,8]],['Venku i u stolu',[3,9,10,11]],['Můj rok',[4,12,13,14,15,16,17,18,20]]];
+const make=(tag,cls='',str='')=>{let el=document.createElement(tag);el.className=cls;el.textContent=str;return el};
+function btn(label,cls,action,key=''){let b=make('button',cls,label);if(key){let i=make('i');i.innerHTML=icon(key);b.prepend(i)}b.onclick=action;return b}
+function note(msg){clearTimeout(toastTimer);$('#toast').textContent=msg;$('#toast').hidden=false;toastTimer=setTimeout(()=>$('#toast').hidden=true,3200)}
+let selected=0,mode='home',active=null,collection=[],toastTimer,ready=false,invitation=null,timer,photoPending=false;
+const storageKey='topetka-2026-v2',mobile=matchMedia('(max-width:800px)'),motion=matchMedia('(prefers-reduced-motion: reduce)');
+const unique=()=>crypto.randomUUID();
+const emptyPhotos=()=>Array(5).fill(null);
+try{
+let saved=JSON.parse(localStorage.getItem(storageKey));
+if(saved)collection=saved;
+else{
+let old=JSON.parse(localStorage.getItem('topetka-2026-v1'));
+if(old)collection=[old.draft,...old.collection].filter((d,i,arr)=>d&&arr.findIndex(x=>x?.id===d.id)===i).map(d=>({...d,n:d.n===19?last:d.n}))
+}
+}catch{}
+const normalize=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+const listIndex={};
+for(const [n,rows] of Object.entries(catalogue))listIndex[n==='20'?19:n]=rows.map(([title,info,aliases=''])=>{
+let by=[1,2,20].includes(+n)?info.split(' · ')[0]:'',v=title+(by?' · '+by:'');
+return {title,info,key:normalize(title),other:normalize(by+' '+aliases),value:v.length<=64?v:title}
+});
+setupCharts();
+const ids=()=>$('#count').textContent=collection.length;
+function count(){ids();$('#count').hidden=!collection.length}
+function remember(){
+let item=structuredClone(active);
+collection=[item,...collection.filter(d=>d.id!==item.id)];
+count();let saved=true;
+try{localStorage.setItem(storageKey,JSON.stringify(collection))}catch{saved=false}
+$('#savedNote').textContent=saved?'Uloženo v tomto prohlížeči':'Uloženo jen do zavření stránky'
+}
+function modal(title){hideHints();$('#modal').classList.remove('chart');$('#modalName').textContent=title;$('#content').replaceChildren();if(!$('#modal').open)$('#modal').showModal();$('#modal').scrollTop=0;return $('#content')}
+function closeModal(){$('#modal').close()}
+$('#close').onclick=closeModal;$('#modal').onclick=e=>{if(e.target===$('#modal')){let b=e.target.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)closeModal()}};
+paths.link='M10 13a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2';
+paths.image='M3 3h18v18H3zM3 17l6-6 7 7m-2-2 3-3 4 4M16 8a1 1 0 1 0 0 .1';
+$$('[data-icon]').forEach(i=>i.innerHTML=icon(i.dataset.icon));$('#hello').innerHTML=hand;
+function sample(n){let [title,art,color,,items,author]=topics[n];return {n,title,art,color,items:items.split('|'),author,style:n===22?4:n===5?3:[0,3,1,2,4][n]??0,format:0,rank:![4,12,14,18].includes(n)}}
+function wave(el){if(!motion.matches)el.animate([{transform:'rotate(0)'},{transform:'rotate(-9deg)'},{transform:'rotate(14deg)'},{transform:'rotate(-5deg)'},{transform:'rotate(5deg)'}],{duration:540,easing:'ease-in-out'})}
+$('#hello').onpointerenter=e=>wave(e.currentTarget);
+for(const n of homeTopics){
+const [name,key]=topics[n];$('#topics').append(btn(name,'chip',()=>choose(n),key));
+let b=btn('','',()=>choose(n));b.setAttribute('aria-label','Ukázka · '+name);$('#dots').append(b)
+}
+let more=btn('Další','chip',allTopics,'add');more.append(make('span','extra','témata'));more.setAttribute('aria-label','Další témata');$('#topics').append(more);
+function choose(n,animate=true){
+selected=n;let d=sample(n);
+$('#sample').setAttribute('aria-label','Ukázka · '+d.title+' · '+d.items.join(', '));
+if(ready)paintGallery($('#sample'),d);
+$('.next').style.background=palette[(d.color+1)%5];$('.last').style.background=palette[(d.color+2)%5];
+$$('#topics button').forEach((b,j)=>b.setAttribute('aria-pressed',homeTopics[j]===n));
+$$('#dots button').forEach((b,j)=>b.setAttribute('aria-pressed',homeTopics[j]===n));
+if(animate){$('#sample').classList.remove('flip');void $('#sample').offsetWidth;$('#sample').classList.add('flip')}
+}
+$('#next').onclick=()=>choose(homeTopics[(homeTopics.indexOf(selected)+1)%5]);$('#prev').onclick=()=>choose(homeTopics[(homeTopics.indexOf(selected)+4)%5]);
+function swipe(el,action){
+let x,y;el.onpointerdown=e=>{x=e.clientX;y=e.clientY;el.setPointerCapture(e.pointerId)};
+el.onpointerup=e=>{if(Math.abs(e.clientY-y)<65){let dist=e.clientX-x;if(Math.abs(dist)>40)action(dist<0?1:-1);else if(el.id==='pile'&&Math.abs(dist)<8)action(1)}}
+}
+swipe($('#pile'),i=>choose(homeTopics[(homeTopics.indexOf(selected)+i+5)%5]));swipe($('#output'),i=>setLook((active.style+i+5)%5));
+function allTopics(){
+let c=modal('Vyber si téma');
+function pick(n){closeModal();if(mode==='edit'){
+if(n===active.n)return;
+active.n=n;active.title=n===last?'':topics[n][0];active.art=topics[n][1];fillForm();sync();if(n===last)$('#custom').focus();
+}else begin(n)}
+c.append(btn('Vlastní téma','primary own',()=>pick(last),'pen'));
+groups.forEach(([name,arr])=>{let g=make('div','group');c.append(make('h3','',name),g);arr.forEach(n=>g.append(btn(topics[n][0],'chip',()=>pick(n))))})
+}
+$('#change').onclick=allTopics;
+$('#about').onclick=()=>{
+let c=modal('Jak to funguje?');
+[['Vyber si téma','Filmy, jídlo, malé radosti… nebo si vymysli vlastní.'],['Vyber pět nej','Otevři TOP 50 nebo začni psát. Stačí, že tě to dostalo letos. Film může být klidně z roku 1995. Můžeš sem vložit i celý seznam, každou položku na nový řádek.'],['Dej pětce podobu','Přejeď přes plakát do strany nebo si vyber jeden z pěti stylů. Galerie sama doplní obálky titulů z TOP 50. Klepnutím na obálku ji můžeš stáhnout nebo nahradit vlastní fotkou.'],['Pošli ji dál','Stáhni obrázek nebo pošli odkaz. Kdo ho otevře, uvidí tvou pětku a může si rovnou vytvořit vlastní na stejné téma.']].forEach(([h,p])=>c.append(make('h3','',h),make('p','',p)));
+c.append(make('p','','Pětky i fotky se ukládají jen v tomhle prohlížeči. Odkaz ukáže i obálky z katalogu. Vlastní fotky uvidíš jen v uloženém obrázku. Kdokoli s odkazem ji může přečíst i přeposlat. Kopii odkazu nelze později odvolat.'));
+let details=make('details');details.append(make('summary','','Odkud jsou tipy na rok 2026?'),make('p','','Výběr k 20. 12. 2026. Každá TOP 50 uvádí zdroj a způsob řazení. Obrázky pocházejí z katalogů Kinomaniak, Filmtoro, TVmaze, Apple Music, Deezer, Kosmas, Podcast roku a Steam. Vyhledávání probíhá přímo v prohlížeči.'));
+for(let u of [...new Set([...references,...Object.values(charts).flatMap(x=>x.slice(2).map(y=>y[1]))].map(x=>new URL(x).hostname))]){let a=make('a','source',u.replace(/^www\./,''));a.href=[...references,...Object.values(charts).flatMap(x=>x.slice(2).map(y=>y[1]))].find(x=>new URL(x).hostname===u);a.rel='noreferrer';a.target='_blank';details.append(a)}
+c.append(details,btn('Rozumím','primary own',closeModal))
+};
+function show(page){hideHints();mode=page;$('#home').hidden=page!=='home';$('#editor').hidden=page!=='edit';$('#viewer').hidden=page!=='view';$('#editor').classList.remove('visual');window.scrollTo(0,0)}
+function goHome(){if(location.hash)history.replaceState(null,'',location.pathname);show('home');choose(selected,false)}
+$('#brand').onclick=goHome;$('#back').onclick=goHome;$('#start').onclick=()=>begin(selected);
+function begin(n,source=null){
+let d=sample(n);d.items=Array(5).fill('');d.author='';if(n===last)d.title='';
+if(source){d.lookChosen=true;for(let k of ['title','style','format','color','rank'])d[k]=source[k]}
+openEditor(d)
+}
+function openEditor(d){
+if(location.hash)history.replaceState(null,'',location.pathname);
+active=structuredClone(d);active.id??=unique();active.photos??=emptyPhotos();show('edit');$('#savedNote').textContent='';fillForm();loadPictures(active);
+if(active.n===last&&!active.title)$('#custom').focus({preventScroll:true})
+}
+const fields=[],hints=make('div','hints');hints.id='hints';hints.hidden=true;hints.setAttribute('role','listbox');hints.setAttribute('aria-label','Tipy na rok 2026');
+let hintField=null,focused=-1,choices=[];
+function hideHints(){
+if(hintField){hintField.setAttribute('aria-expanded','false');hintField.removeAttribute('aria-activedescendant')}
+hints.hidden=true;hintField=null;focused=-1;choices=[]
+}
+function pickHint(i){
+let inp=hintField;if(!inp||!choices[i])return;
+if(choices[i].id&&!active.lookChosen&&fields.every(f=>f===inp||!f.value.trim()))active.style=4;
+inp.value=choices[i].value;let n=fields.indexOf(inp);hideHints();sync();
+let next=fields.find((v,j)=>j>n&&!v.value.trim());if(next)next.focus();else inp.blur()
+}
+function suggest(inp){
+hideHints();
+let q=normalize(inp.value),rows=listIndex[active.n];
+if(!rows||q.length<2||document.activeElement!==inp)return;
+const used=fields.filter(f=>f!==inp).map(f=>normalize(f.value));
+let terms=q.split(' ');
+function score(r){if(r.key.startsWith(q))return 1;if(r.key.includes(' '+q))return 2;if(r.other.startsWith(q))return 3;if((r.key+' '+r.other).includes(q))return 4;return 5}
+choices=rows.filter(r=>!used.includes(normalize(r.value))&&!used.includes(r.key)&&terms.every(w=>(r.key+' '+r.other).includes(w))).sort((a,b)=>score(a)-score(b)||a.title.length-b.title.length).slice(0,4);
+if(!choices.length||choices.some(r=>normalize(r.value)===q))return;
+hintField=inp;inp.setAttribute('aria-expanded','true');inp.parentNode.append(hints);hints.replaceChildren();
+let caption=make('div','hintTitle','Tipy · 2026');caption.setAttribute('role','presentation');hints.append(caption);
+choices.forEach(({title,info,id},j)=>{let b=btn('','hint',()=>pickHint(j));b.id='hint'+j;b.tabIndex=-1;b.setAttribute('role','option');if(id)b.append(thumb({id}));b.append(make('strong','',title),make('small','',info));b.onmousedown=e=>e.preventDefault();hints.append(b)});
+hints.hidden=false;positionHints()
+}
+function positionHints(){
+if(!hintField)return;let r=hintField.parentNode.getBoundingClientRect(),vp=window.visualViewport,above=r.top-(vp?.offsetTop||0)-10,below=(vp?.height||innerHeight)+(vp?.offsetTop||0)-r.bottom-10;
+let top=below<235&&above>below;hints.classList.toggle('above',top);hints.style.maxHeight=Math.max(94,Math.min(260,top?above:below))+'px'
+}
+window.visualViewport?.addEventListener('resize',positionHints);window.visualViewport?.addEventListener('scroll',positionHints);
+window.addEventListener('scroll',positionHints,{passive:true});
+function onKey(e,i){
+if(e.isComposing)return;
+if(hintField===e.target){
+if(['ArrowDown','ArrowUp'].includes(e.key)){
+e.preventDefault();focused=focused<0?(e.key==='ArrowDown'?0:choices.length-1):(focused+(e.key==='ArrowDown'?1:-1)+choices.length)%choices.length;
+$$('.hint').forEach((b,i)=>b.setAttribute('aria-selected',focused===i?'true':'false'));hintField.setAttribute('aria-activedescendant','hint'+focused);$('#hint'+focused).scrollIntoView({block:'nearest'});return
+}
+if(e.key==='Escape'){hideHints();return}
+if(e.key==='Enter'&&focused>=0){e.preventDefault();pickHint(focused);return}
+}
+if(e.key==='Enter'){e.preventDefault();hideHints();(fields[i+1]||$('#signature')).focus()}
+}
+function paste(e,i){
+let values=e.clipboardData?.getData('text/plain').split(/\r?\n/).map(x=>x.replace(/^\s*(?:\d{1,2}[.)]\s+|[-•*–]\s+)/,'').trim()).filter(Boolean);
+if(!values||values.length<2)return;
+e.preventDefault();hideHints();
+const open=fields.map((f,j)=>j).filter(j=>j===i||j>i&&!fields[j].value.trim());
+let inserted=0;for(let j of open){if(!values[inserted])break;fields[j].value=values[inserted++].slice(0,64)}
+sync();fields[open[inserted-1]].focus();if(values.length>inserted||values.some(v=>v.length>64))note('Zkontroluj vložený seznam. Některé řádky se nevešly.')
+}
+function move(i,j){
+if(j<0||j>4||i===j)return;
+hideHints();let vals=fields.map(f=>f.value);vals.splice(j,0,vals.splice(i,1)[0]);active.photos.splice(j,0,active.photos.splice(i,1)[0]);fields.forEach((f,k)=>f.value=vals[k]);sync();
+if(!motion.matches)fields[j].parentNode.animate([{background:'#ffda4255'}, {background:'transparent'}],{duration:420})
+}
+for(let i=0;i<5;i++){
+let row=make('div','field'),inp=make('input'),controls=make('div'),num=make('span');
+inp.maxLength=64;inp.setAttribute('aria-label','Položka '+(i+1));inp.setAttribute('enterkeyhint','next');inp.autocomplete='off';inp.autocorrect='off';inp.spellcheck=false;
+inp.oninput=e=>{sync();if(!e.isComposing)suggest(inp)};
+inp.onfocus=()=>{if(hintField!==inp)hideHints()};
+inp.onblur=()=>{setTimeout(()=>{if(hintField===inp&&document.activeElement!==inp)hideHints()},140)};
+inp.onkeydown=e=>onKey(e,i);inp.onpaste=e=>paste(e,i);
+num.onpointerdown=e=>{num.setPointerCapture(e.pointerId);row.classList.add('drag');hideHints()};
+num.onpointermove=e=>{if(num.hasPointerCapture(e.pointerId)){let rc=$('#fields').getBoundingClientRect();row.style.transform='translateY('+Math.max(-i*57,Math.min((4-i)*57,e.clientY-rc.top-i*57-28))+'px)'}};
+num.onlostpointercapture=e=>{row.classList.remove('drag');row.style.transform=''};
+num.onpointerup=e=>{let y=e.clientY-$('#fields').getBoundingClientRect().top;move(i,Math.max(0,Math.min(4,Math.floor(y/57))))};
+for(let dir of [-1,1]){
+let b=btn('','',()=>move(i,i+dir),dir===1?'down':'up');
+b.disabled=i+dir<0||i+dir>4;b.setAttribute('aria-label','Přesunout položku '+(i+1)+(dir===1?' dolů':' nahoru'));controls.append(b)}
+row.append(num,inp,controls);$('#fields').append(row);fields.push(inp)
+}
+$('#custom').oninput=$('#rank').onchange=$('#signature').oninput=sync;
+$('#custom').onkeydown=e=>{if(e.key==='Enter')fields[0].focus()};
+$('#signature').onkeydown=e=>{if(e.key==='Enter'){e.target.blur();if(mobile.matches)$('#see').click()}};
+function fillForm(){
+const n=active.n,[name,,,tip,examples]=topics[n];
+chartButton(n);$('#editing').textContent=name;$('#prompt').textContent=tip;$('#custom').hidden=n!==last;$('#custom').value=active.title;
+fields.forEach((el,i)=>{el.value=active.items[i];el.placeholder=examples.split('|')[i];
+if(listIndex[n]){el.setAttribute('role','combobox');el.setAttribute('aria-autocomplete','list');el.setAttribute('aria-controls','hints');el.setAttribute('aria-expanded','false')}
+else for(let k of ['role','aria-autocomplete','aria-controls','aria-expanded'])el.removeAttribute(k)});
+$('#signature').value=active.author;$('#rank').checked=active.rank;render()
+}
+function sync(){
+active.items=fields.map(f=>f.value);active.author=$('#signature').value.trim();active.rank=$('#rank').checked;
+if(active.n===last)active.title=$('#custom').value.trim();
+if(active.items.some(t=>t.trim())||active.author||active.photos.some(Boolean)||active.n===last&&active.title||collection.some(x=>x.id===active.id))remember();
+render()
+}
+function valid(){
+let f=active.title?fields.find(el=>!el.value.trim()):$('#custom');
+if(f){$('#editor').classList.remove('visual');note(active.title?'Ještě doplň všech pět položek.':'Pojmenuj svou pětku.');f.focus();return false}
+if(!ready||photoPending){note('Ještě chvilku, připravuju obrázek.');return false}return true
+}
+const formats=['Příspěvek 4:5','Story 9:16','Čtverec 1:1'];
+palette.forEach((v,i)=>{let b=btn('','',()=>{active.color=i;sync()});b.setAttribute('aria-label',colornames[i]);b.title=colornames[i];b.style.setProperty('--color',v);$('#colors').append(b)});
+looks.forEach((name,i)=>{let b=btn(name,'styleChoice',()=>setLook(i));b.setAttribute('aria-label',name);$('#styles').append(b)});
+function setLook(i){
+active.lookChosen=true;if(active.style===i)return;
+active.style=i;sync();
+if(!motion.matches)$('#output').animate([{transform:'rotate(-3deg) scale(.96)',opacity:.65},{transform:'rotate(0)',opacity:1}],{duration:245,easing:'ease-out'})
+}
+$('#ratio').onclick=()=>{
+let c=modal('Formát obrázku');
+formats.forEach((name,i)=>{let b=btn(name,'formatLine',()=>{active.format=i;sync();closeModal()});
+let shape=make('div','shape');shape.style.aspectRatio=1080/mediaSizes[i];b.prepend(shape);b.append(make('small','','1080 × '+mediaSizes[i]));b.setAttribute('aria-pressed',active.format===i);c.append(b)})
+};
+$('#see').onclick=()=>{hideHints();$('#editor').classList.add('visual');window.scrollTo(0,0)};
+$('#editAgain').onclick=()=>{$('#editor').classList.remove('visual');window.scrollTo(0,0)};
+function render(){
+$$('.field>span').forEach((el,i)=>el.textContent=active.rank?i+1:'★');
+$('#progress').textContent=active.items.filter(v=>v.trim()).length+' / 5';
+$$('#colors button').forEach((el,i)=>el.setAttribute('aria-pressed',i===active.color));
+$$('#styles button').forEach((el,i)=>el.setAttribute('aria-pressed',i===active.style));
+$('#ratio').textContent=formats[active.format];$('#ratio').insertAdjacentHTML('beforeend',icon('down'));
+$('#look').textContent=active.title||'Moje pětka';
+$('#photos').hidden=active.style!==4;
+if(active.style===4)photoButtons();
+if(ready)paintGallery($('#output'),active)
+}
+let dbPromise;
+function photoStore(method,id,val){
+if(!dbPromise)dbPromise=new Promise((ok,no)=>{let req=indexedDB.open('topetka-photos',1);req.onupgradeneeded=()=>req.result.createObjectStore('pictures');req.onsuccess=()=>ok(req.result);req.onerror=()=>no(req.error)});
+return dbPromise.then(db=>new Promise((ok,no)=>{
+let tx=db.transaction('pictures',method==='get'?'readonly':'readwrite'),st=tx.objectStore('pictures'),req=method==='put'?st.put(val,id):st[method](id);
+tx.oncomplete=()=>ok(req.result);tx.onabort=()=>no(tx.error)
+}))
+}
+async function fromBlob(blob){
+let im=new Image();im.src=URL.createObjectURL(blob);
+try{await im.decode();return im}finally{URL.revokeObjectURL(im.src)}
+}
+async function loadPictures(d){
+let missing=(d.photos||[]).filter(key=>key&&!pictures.has(key));if(!missing.length)return;
+photoPending=true;
+try{await Promise.all(missing.map(async key=>{let blob=await photoStore('get',key);if(blob)pictures.set(key,await fromBlob(blob));else throw Error()}))}
+catch{note('Některé fotky se v prohlížeči nenašly.')}
+finally{photoPending=false;if(mode==='edit'&&active===d)render()}
+}
+function removePicture(key){if(!key)return;pictures.delete(key);photoStore('delete',key).catch(()=>{})}
+let photoRow=0;
+function pickPhoto(i){photoRow=i;$('#photoFile').value='';$('#photoFile').click()}
+function photoButtons(){
+let p=$('#photos');p.replaceChildren(make('small','','Obrázky'));
+active.photos.forEach((key,i)=>{
+let auto=coverFor(active,i);let b=btn('','photoButton',()=>{
+if(auto){
+const c=modal(auto.title),img=thumb(auto);img.className='coverLarge';
+const save=btn('Stáhnout obálku','shareLine',()=>{
+const link=make('a');link.href=artUrl(auto.id);link.download=normalize(auto.title).replaceAll(' ','-')+'.webp';document.body.append(link);link.click();link.remove()
+},'download');
+c.append(img,save,btn('Nahradit vlastní fotkou','shareLine',()=>{closeModal();pickPhoto(i)},'image'));
+return
+}
+if(!key){pickPhoto(i);return}
+let c=modal('Fotka '+(i+1));c.append(btn('Změnit fotku','primary own',()=>{closeModal();pickPhoto(i)},'image'),btn('Odebrat','quiet deletePhoto',()=>{removePicture(key);active.photos[i]=null;sync();closeModal()},'trash'))
+},!key&&!auto?'image':'');if(auto)b.append(thumb(auto));
+if(key&&pictures.has(key)){let cv=make('canvas');cv.width=90;cv.height=70;cv.getContext('2d').drawImage(pictures.get(key),0,0,90,70);b.append(cv)}
+b.setAttribute('aria-label','Fotka '+(i+1)+' · '+(active.items[i]||'Přidat'));b.title=auto?'Stáhnout nebo nahradit obálku':active.items[i]||'Přidat fotku';p.append(b)
+})
+}
+$('#photoFile').onchange=async e=>{
+let f=e.target.files[0];if(!f||photoPending)return;
+const d=active,i=photoRow;photoPending=true;
+try{
+let image=await fromBlob(f),cv=make('canvas');cv.width=640;cv.height=505;
+const ratio=Math.max(640/image.width,505/image.height);let w=image.width*ratio,h=image.height*ratio;
+cv.getContext('2d').drawImage(image,(640-w)/2,(505-h)/2,w,h);
+let blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.91));let key=unique(),thumb=await fromBlob(blob);
+if(active!==d||mode!=='edit')return;
+pictures.set(key,thumb);let old=d.photos[i];d.photos[i]=key;sync();removePicture(old);
+try{await photoStore('put',key,blob)}catch{note('Fotka zůstane jen do zavření stránky. Stáhni si PNG.')}
+}catch{note('Fotku nejde otevřít. Zkus JPG, PNG nebo WebP.')}finally{photoPending=false}
+};
+function mine(){
+let c=modal('Moje pětky'),list=collection;
+c.append(make('p','',list.length?'Tvoje pětky v tomhle prohlížeči.':'Zatím tu žádná pětka není. Jakmile začneš psát, najdeš ji tady.'));
+list.forEach(d=>{
+let r=make('div','saved'),b=btn('','',()=>{closeModal();openEditor(d)}),v=make('canvas'),s=make('span','',d.title||'Bez názvu');
+let mini=()=>{let cv=make('canvas');paint(cv,d);v.width=140;v.height=140*cv.height/cv.width;v.getContext('2d').drawImage(cv,0,0,v.width,v.height);cv.width=cv.height=1};
+mini();if(d.style===4)Promise.all([preloadCovers(d),loadPictures(d)]).then(mini);
+s.append(make('small','',(!d.title||d.items.some(v=>!v.trim())?'Rozepsáno · ':'')+(d.items.find(t=>t.trim())||d.author||'Moje pětka')));b.append(v,s);
+let del=btn('','round',()=>{let m=modal('Smazat pětku?');m.append(make('p','',d.title||'Bez názvu'),btn('Smazat','primary',()=>{collection=collection.filter(x=>x.id!==d.id);try{localStorage.setItem(storageKey,JSON.stringify(collection))}catch{collection=list;mine();return}d.photos?.forEach(removePicture);if(active?.id===d.id)goHome();count();mine()}),btn('Zrušit','quiet deletePhoto',mine))},'trash');del.setAttribute('aria-label','Smazat '+d.title);r.append(b,del);c.append(r)
+});
+c.append(btn('Nová pětka','primary own',()=>{goHome();allTopics()},'add'))
+}
+$('#mine').onclick=mine;
+function textVersion(){return active.title+' · 2026\n\n'+active.items.map((s,i)=>(active.rank?i+1+'. ':'• ')+s.trim()).join('\n')+(active.author?'\n\n'+active.author:'')+'\n#topětka'}
+function filename(){return 'topetka-2026-'+normalize(active.title).replaceAll(' ','-')+'.png'}
+async function png(){
+const d=structuredClone(active);
+if(!await preloadCovers(d)){note('Některé obálky se nenačetly. Zkus to znovu.');return null}
+const cv=make('canvas');paint(cv,d);return new Promise(resolve=>cv.toBlob(resolve,'image/png'))
+}
+async function download(){
+if(!valid())return;const name=filename(),blob=await png();
+if(!blob){note('Obrázek se nepodařilo vytvořit. Zkus změnit formát.');return}
+let a=make('a'),url=URL.createObjectURL(blob);a.download=name;a.href=url;
+document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)
+}
+$('#download').onclick=download;
+function encodeLink(){
+let a=active,arr=[a.n,a.title,a.items.map(s=>s.trim()),a.author,a.color,a.style,a.format,+a.rank];
+let code=btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(arr)))).replaceAll('/','_').replaceAll('+','-').replaceAll('=','');
+return location.origin+location.pathname+'#p='+code
+}
+function decodeLink(){
+let raw=location.hash.slice(3);if(raw.length>3800||!/^[-_a-zA-Z0-9]+$/.test(raw))throw Error();
+let bytes=Uint8Array.from(atob(raw.replaceAll('_','/').replaceAll('-','+')),x=>x.charCodeAt(0));
+let [n,title,items,author,color,style,format,rank]=JSON.parse(new TextDecoder().decode(bytes));
+let str=(v,l)=>typeof v==='string'&&v.length<=l&&!/[\x00-\x1F]/.test(v);
+if(![n,color,style,format,rank].every((v,i)=>Number.isInteger(v)&&v>=0&&v<=[topics.length-1,5,4,2,1][i])||!str(title,32)||!title.trim()||!str(author,26)||!Array.isArray(items)||items.length!==5||!items.every(x=>str(x,64)&&x.trim()))throw Error();
+return {n,title,items,author,color,style,format,rank:!!rank,art:topics[n][1]}
+}
+async function copyText(s,title){
+try{await navigator.clipboard.writeText(s);closeModal();note(title==='Odkaz'?'Odkaz na pětku je ve schránce.':'Text je ve schránce.')}catch{let m=modal(title+' ke zkopírování'),t=make('textarea');t.value=s;m.append(t);t.select()}
+}
+async function sendImage(){
+let blob=await png();if(!blob)return;
+let file=new File([blob],filename(),{type:'image/png'});
+try{if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:active.title+' · 2026'});closeModal();return}}catch(e){if(e.name==='AbortError')return}
+let m=modal('Hotový obrázek'),img=make('img','preview-image');img.alt=active.title;img.src=URL.createObjectURL(blob);$('#modal').addEventListener('close',()=>URL.revokeObjectURL(img.src),{once:true});m.append(img,btn('Stáhnout PNG','primary',download,'download'))
+}
+$('#share').onclick=()=>{
+if(!valid())return;
+let m=modal('Pošli pětku dál'),url=encodeLink(),photos=active.style===4&&active.photos?.some(Boolean);
+let link=btn('Zkopírovat odkaz','shareLine',()=>copyText(url,'Odkaz'),'link');
+m.append(make('p','',photos?'Vlastní fotky se uloží do obrázku. V odkazu se místo nich ukážou dostupné obálky z katalogu.':'Kdo dostane odkaz, uvidí tvou pětku a může si rovnou vytvořit vlastní na stejné téma.'));
+if(navigator.share)m.append(btn('Poslat odkaz s výzvou','shareLine',async()=>{try{await navigator.share({title:active.title+' · topětka',text:active.title+' 2026. A jaká je tvoje pětka?',url});closeModal()}catch(e){if(e.name!=='AbortError')copyText(url,'Odkaz')}},'share'));
+m.append(link,btn(navigator.share?'Sdílet obrázek':'Zobrazit obrázek','shareLine',sendImage,'image'),btn('Kopírovat jako text','shareLine',()=>copyText(textVersion(),'Text'),'copy'));
+let a=make('a','source','Náhled odkazu');a.href=url;a.target='_blank';a.rel='noopener';m.append(a)
+};
+function route(){
+const chartId=Object.keys(charts).find(n=>location.hash==='#'+normalize(charts[n][0]));
+if(chartId!==undefined){begin(+chartId);showChart();return}
+if(!location.hash.startsWith('#p=')){goHome();return}
+try{
+invitation=decodeLink();let d=invitation;show('view');paintGallery($('#shared'),d);
+$('#shared').setAttribute('aria-label',d.title+' · '+d.items.join(', ')+(d.author?' · '+d.author:''));
+$('#invite').textContent='Stejné téma, tvůj výběr. '+d.title+' · 2026';
+$('#accept').onclick=()=>begin(d.n,d);$('#browse').onclick=()=>{goHome();allTopics()}
+}catch{goHome();note('Odkaz je neúplný. Požádej o přeposlání celé adresy.')}
+}
+window.addEventListener('hashchange',route);
+choose(0,false);count();
+Promise.all([loadArt(),...['700','italic 400','italic 700'].map(s=>document.fonts.load(s+' 25px Allo').catch(()=>{}))]).then(()=>{ready=true;choose(selected,false);if(mode==='edit')render();else if(location.hash)route()});
+window.addEventListener('storage',e=>{
+if(e.key!==storageKey)return;
+try{let fresh=JSON.parse(e.newValue||'[]');if(Array.isArray(fresh)){collection=fresh;count()}}catch{}
+})

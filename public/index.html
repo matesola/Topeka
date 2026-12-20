@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta property="og:title" content="topětka · Tvůj rok v pěti">
+<meta property="og:description" content="Co tě v roce 2026 nejvíc bavilo? Vyber téma a pošli svou pětku dál.">
+<meta name="theme-color" content="#faf9f4">
+<title>topětka · Tvůj rok v pěti</title>
+<meta name="description" content="Co tě v roce 2026 nejvíc bavilo? Vyber téma, sepiš svou pětku a sdílej ji jako plakát.">
+<link rel="preload" href="fonts/AlloVariable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css">
+<script src="art.js" defer></script><script src="styles.js" defer></script><script src="catalogue.js" defer></script><script src="tops.js" defer></script><script src="chart.js" defer></script><script src="site.js" defer></script>
+</head>
+<body>
+<input type="file" id="photoFile" accept="image/*" hidden>
+<header>
+<button id="brand" aria-label="topětka, úvod"><span>topětka</span><em>2026</em></button>
+<nav><button id="about" aria-label="Jak to funguje?">Jak to funguje<span>?</span></button><button id="mine"><i data-icon="stack"></i>Moje pětky<b hidden id="count"></b></button></nav>
+</header>
+<main id="home">
+<section class="intro">
+<h1>Tvůj rok<br>v pěti.<svg id="hello" viewBox="0 0 170 158" aria-hidden="true"></svg></h1>
+<p>Poskládej si pět nej z&nbsp;roku 2026 a&nbsp;pošli je dál. Napoví ti TOP&nbsp;50.</p>
+<div id="topics"></div>
+<button class="primary" id="start"><i data-icon="pen"></i>Vytvořit topětku</button>
+</section>
+<section class="showcase" aria-label="Ukázky plakátů">
+<div id="pile">
+<div class="under last"></div><div class="under next"></div>
+<canvas id="sample" width="1080" height="1350"></canvas>
+<svg class="rays" viewBox="0 0 70 80" aria-hidden="true"><path d="M5 38Q7 19 13 4M23 51Q41 29 60 17M33 70L66 66" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/></svg>
+</div>
+<div class="paging"><button id="prev" class="round" aria-label="Předchozí ukázka"><i data-icon="prev"></i></button><div id="dots"></div><button id="next" class="round" aria-label="Další ukázka"><i data-icon="next"></i></button></div>
+</section>
+</main>
+<main id="editor" hidden>
+<section class="form">
+<div class="row"><button id="back" class="quiet"><i data-icon="home"></i>Úvod</button><button id="change" class="quiet"><i data-icon="grid"></i>Změnit téma</button></div>
+<h2 id="editing">Moje pětka</h2>
+<input id="custom" maxlength="32" aria-label="Název vlastní kategorie" placeholder="Název mojí pětky" hidden>
+<p id="prompt"></p><button id="top50" hidden></button>
+<div id="fields"></div>
+<div class="row"><label><input id="rank" type="checkbox" checked>Zobrazit pořadí</label><span id="progress"></span></div>
+<input id="signature" type="text" placeholder="Podpis nebo @přezdívka (nepovinné)" aria-label="Podpis nebo přezdívka" maxlength="26">
+<div class="row bottomForm"><span id="savedNote" role="status"></span><button class="primary" id="see"><i data-icon="eye"></i>Vzhled a sdílení</button></div>
+</section>
+<section class="work" id="work">
+<div class="mobileTop"><button class="quiet" id="editAgain"><i data-icon="pen"></i>Upravit pětku</button><span id="look"></span></div>
+<div class="surface"><canvas id="output" width="1080" height="1350" aria-label="Živý náhled plakátu"></canvas></div>
+<div class="options">
+<div id="styles" role="group" aria-label="Vzhled"></div>
+<div id="photos" hidden></div>
+<div class="row prefs"><div id="colors" role="group" aria-label="Barva"></div><button id="ratio" class="quiet" aria-label="Změnit formát"></button></div>
+
+<div class="actions"><button id="share" class="primary"><i data-icon="share"></i>Sdílet</button><button id="download"><i data-icon="download"></i>Stáhnout PNG</button></div>
+
+</div>
+</section>
+</main>
+<main id="viewer" hidden>
+<section><canvas id="shared"></canvas></section>
+<section class="invitation"><h2>A jaká je <br>tvoje pětka?</h2>
+<p id="invite"></p>
+<button class="primary" id="accept"><i data-icon="pen"></i>Vytvořit vlastní</button>
+<button class="quiet" id="browse">Vybrat jiné téma</button></section>
+</main>
+<dialog id="modal" aria-labelledby="modalName"><div class="row"><h2 id="modalName"></h2><button class="round" id="close" aria-label="Zavřít"><i data-icon="close"></i></button></div><div id="content"></div></dialog>
+<div id="toast" role="status" hidden></div>
+</body></html>
