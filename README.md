@@ -21,6 +21,10 @@ Otevři http://localhost:8000. Web funguje bez účtu a bez databáze. Rozpracov
 - Vercel sestaví statický web podle `vercel.json`. Produkční větev je `main`.
 - Obrázek pro sdílení je `public/og.jpg` (1200 × 630). Web běží na https://www.topetka.cz. Adresa je v `public/index.html` v `canonical`, `og:url`, `og:image` a `twitter:image` a v `api/p.js` v `SITE`.
 - Sdílený odkaz má tvar `/p/<kód>`. Funkce `api/p.js` vrátí stránku s vlastním titulkem (autor a téma), popisem s pěti položkami a obrázkem tématu z `public/og/<číslo tématu>.jpg`, pak ji web přepne na `/#p=<kód>`. Staré odkazy s `#p=` fungují dál. Sdílené pětky mají `noindex`.
+- Náhled odkazu je skutečná karta: `/i/<kód>` (funkce `api/og.js`) vykreslí 1200 × 630 s kartou, tématem a výzvou topetka.cz, `/c/<kód>` (funkce `api/card.js`) vrátí samotnou kartu jako PNG. Obě kreslí stejným kódem jako web (`public/art.js`, `styles.js`, `chart.js`) přes `@napi-rs/canvas`, viz `api/_lib/render.js`. Po změně vzhledu karet se náhledy překreslí samy, jen CDN drží staré obrázky v mezipaměti.
+- Žebříčky TOP 50 obsahují jen letošní tituly: filmy s českou premiérou 2026, seriály s řadou uvedenou 2026, alba vydaná 2026, knihy jen v 1. vydání 2026 (Kosmas, pole Rok vydání), audioknihy vydané 2026, hry vydané 2026. Obálky nových knih a audioknih mají id `k<id na Kosmasu>` a jsou v `covers.tar.gz`.
+- Vlastní téma může mít název až 56 znaků. Odkaz `/#t=<kód>` otevře editor s cizím vlastním tématem, ať ho vyplní i ostatní.
+- Sdílení: X, Threads a Facebook jdou přes jejich sdílecí odkazy a náhled si vezmou z OG. Instagram z webu odkaz přijmout neumí, proto tlačítko Instagram vyrobí obrázek do Stories (karta a topetka.cz) a pošle ho přes systémové sdílení, na počítači ho stáhne.
 - Pravidla pro mobil a pohyb: každé `:hover` patří pod `@media(hover:hover) and (pointer:fine)` a má dvojče `:active`. Výšky se počítají v `svh` a `dvh`, nikdy ve `vh`. Pole mají písmo aspoň 16 px. Animuje se jen `transform` a `opacity`, ovládací prvky do 300 ms.
 
 Písmo Allo je přiložené s licencí SIL Open Font License v `public/fonts/Allo-OFL.txt`. Práva k obálkám a plakátům patří jejich držitelům.

@@ -99,7 +99,7 @@ groups.forEach(([name,arr])=>{let g=make('div','group');c.append(make('h3','',na
 $('#change').onclick=allTopics;
 $('#about').onclick=()=>{
 let c=modal('Jak to funguje?');
-[['Vyber si téma','Filmy, jídlo, malé radosti… nebo si vymysli vlastní.'],['Vyber pět nej','Otevři TOP 50 nebo začni psát. Stačí, že tě to dostalo letos. Film může být klidně z roku 1995. Můžeš sem vložit i celý seznam, každou položku na nový řádek.'],['Dej pětce podobu','Koláž udělá z každé položky útržek: z filmu vstupenku, ze seriálu videokazetu, z alba desku. Přejeď přes plakát do strany nebo si vyber jeden z pěti stylů. Galerie sama doplní obálky titulů z TOP 50. Klepnutím na obálku ji můžeš stáhnout nebo nahradit vlastní fotkou.'],['Pošli ji dál','Stáhni obrázek nebo pošli odkaz. Kdo ho otevře, uvidí tvou pětku a může si rovnou vytvořit vlastní na stejné téma.']].forEach(([h,p])=>c.append(make('h3','',h),make('p','',p)));
+[['Vyber si téma','Filmy, jídlo, malé radosti… nebo si vymysli vlastní.'],['Vyber pět nej','Otevři TOP 50 nebo začni psát. Stačí, že tě to dostalo letos. Film může být klidně z roku 1995. Můžeš sem vložit i celý seznam, každou položku na nový řádek.'],['Dej pětce podobu','Koláž udělá z každé položky útržek: z filmu vstupenku, ze seriálu dlaždici ze streamovací služby, z alba desku. Přejeď přes plakát do strany nebo si vyber jeden z pěti stylů. Galerie sama doplní obálky titulů z TOP 50. Klepnutím na obálku ji můžeš stáhnout nebo nahradit vlastní fotkou.'],['Pošli ji dál','Jedním klepnutím na Instagram, X, Threads nebo Facebook, případně stáhni obrázek nebo pošli odkaz. Kdo ho otevře, uvidí tvou pětku a může si rovnou vytvořit vlastní na stejné téma.']].forEach(([h,p])=>c.append(make('h3','',h),make('p','',p)));
 c.append(make('p','','Pětky i fotky se ukládají jen v tomhle prohlížeči. Odkaz ukáže i obálky z katalogu. Vlastní fotky uvidíš jen v uloženém obrázku. Kdokoli s odkazem ji může přečíst i přeposlat. Kopii odkazu nelze později odvolat.'));
 let details=make('details');details.append(make('summary','','Odkud jsou tipy na rok 2026?'),make('p','','Výběr k 20. 12. 2026. Každá TOP 50 uvádí zdroj a způsob řazení. Obrázky pocházejí z katalogů Kinomaniak, Filmtoro, TVmaze, Apple Music, Deezer, Kosmas, Podcast roku a Steam. Vyhledávání probíhá přímo v prohlížeči.'));
 for(let u of [...new Set([...references,...Object.values(charts).flatMap(x=>x.slice(2).map(y=>y[1]))].map(x=>new URL(x).hostname))]){let a=make('a','source',u.replace(/^www\./,''));a.href=[...references,...Object.values(charts).flatMap(x=>x.slice(2).map(y=>y[1]))].find(x=>new URL(x).hostname===u);a.rel='noreferrer';a.target='_blank';details.append(a)}
@@ -349,6 +349,32 @@ const d=structuredClone(active);
 if(!await preloadCovers(d)){note('Některé obálky se nenačetly. Zkus to znovu.');return null}
 const cv=make('canvas');paint(cv,d);return new Promise(resolve=>cv.toBlob(resolve,'image/png'))
 }
+const shareText=()=>'Moje top 5 roku 2026: '+active.title.trim()+'. Jaká je tvoje?';
+function openShare(where,url){
+const t=shareText(),u=encodeURIComponent(url);
+const href={x:'https://x.com/intent/post?text='+encodeURIComponent(t)+'&url='+u,threads:'https://www.threads.net/intent/post?text='+encodeURIComponent(t+' '+url),fb:'https://www.facebook.com/sharer/sharer.php?u='+u}[where];
+window.open(href,'_blank','noopener');closeModal()
+}
+async function storyBlob(){
+const d=structuredClone(active);d.format=0;
+if(!await preloadCovers(d)){note('Některé obálky se nenačetly. Zkus to znovu.');return null}
+const card=make('canvas');paint(card,d);
+const cv=make('canvas');cv.width=1080;cv.height=1920;const x=cv.getContext('2d'),dark=d.color===5,fg=dark?ink:'#f8f6e9';
+x.fillStyle=dark?palette[0]:'#19191b';x.fillRect(0,0,1080,1920);
+const w=900,h=Math.round(card.height*w/card.width);
+x.save();x.translate(540,250+h/2);x.rotate(-.025);x.shadowColor='rgba(30,20,5,.3)';x.shadowBlur=50;x.shadowOffsetY=22;x.fillStyle='#000';x.fillRect(-w/2,-h/2,w,h);x.shadowColor='transparent';x.drawImage(card,-w/2,-h/2,w,h);x.restore();
+x.fillStyle=fg;x.textAlign='center';
+x.font=posterFont(54,'Book');x.fillText('Jaká je tvoje top 5?',540,1600);
+x.font=posterFont(104,'Heavy');x.fillText('topetka.cz',540,1730);
+return new Promise(resolve=>cv.toBlob(resolve,'image/png'))
+}
+async function shareInstagram(){
+const blob=await storyBlob();if(!blob)return;
+const file=new File([blob],filename().replace('.png','-story.png'),{type:'image/png'});
+try{if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file]});closeModal();return}}catch(e){if(e.name==='AbortError')return}
+let a=make('a'),url=URL.createObjectURL(blob);a.download=file.name;a.href=url;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+closeModal();note('Obrázek do Stories je stažený. Instagram ho z webu přijmout neumí, nahraj ho v aplikaci.')
+}
 async function download(){
 if(!valid())return;const name=filename(),blob=await png();
 if(!blob){note('Obrázek se nepodařilo vytvořit. Zkus změnit formát.');return}
@@ -366,7 +392,7 @@ let raw=location.hash.slice(3);if(raw.length>3800||!/^[-_a-zA-Z0-9]+$/.test(raw)
 let bytes=Uint8Array.from(atob(raw.replaceAll('_','/').replaceAll('-','+')),x=>x.charCodeAt(0));
 let [n,title,items,author,color,style,format,rank]=JSON.parse(new TextDecoder().decode(bytes));
 let str=(v,l)=>typeof v==='string'&&v.length<=l&&!/[\x00-\x1F]/.test(v);
-if(![n,color,style,format,rank].every((v,i)=>Number.isInteger(v)&&v>=0&&v<=[topics.length-1,5,4,2,1][i])||!str(title,32)||!title.trim()||!str(author,26)||!Array.isArray(items)||items.length!==5||!items.every(x=>str(x,64)&&x.trim()))throw Error();
+if(![n,color,style,format,rank].every((v,i)=>Number.isInteger(v)&&v>=0&&v<=[topics.length-1,5,4,2,1][i])||!str(title,56)||!title.trim()||!str(author,26)||!Array.isArray(items)||items.length!==5||!items.every(x=>str(x,64)&&x.trim()))throw Error();
 return {n,title,items,author,color,style,format,rank:!!rank,art:topics[n][1]}
 }
 async function copyText(s,title){
@@ -382,13 +408,24 @@ $('#share').onclick=()=>{
 if(!valid())return;
 let m=modal('Pošli pětku dál'),url=encodeLink(),photos=active.style===4&&active.photos?.some(Boolean);
 let link=btn('Zkopírovat odkaz','shareLine',()=>copyText(url,'Odkaz'),'link');
-m.append(make('p','',photos?'Vlastní fotky se uloží do obrázku. V odkazu se místo nich ukážou dostupné obálky z katalogu.':'Kdo dostane odkaz, uvidí tvou pětku a může si rovnou vytvořit vlastní na stejné téma.'));
-if(navigator.share)m.append(btn('Poslat odkaz s výzvou','shareLine',async()=>{try{await navigator.share({title:active.title+' · topětka',text:active.title+' 2026. A jaká je tvoje pětka?',url});closeModal()}catch(e){if(e.name!=='AbortError')copyText(url,'Odkaz')}},'share'));
+if(active.n===last)m.append(btn('Poslat jen téma, ať vyplní svoje','shareLine',()=>shareTopic(),'grid'));
+m.append(make('p','',photos?'Vlastní fotky se uloží do obrázku. V odkazu se místo nich ukážou dostupné obálky z katalogu.':'Kdo dostane odkaz, uvidí tvou kartu a může si rovnou vytvořit vlastní.'));
+const nets=make('div','platforms');
+nets.append(btn('Instagram','net',shareInstagram),btn('X','net',()=>openShare('x',url)),btn('Threads','net',()=>openShare('threads',url)),btn('Facebook','net',()=>openShare('fb',url)));
+m.append(nets);
+if(navigator.share)m.append(btn('Jinam (WhatsApp, Messenger…)','shareLine',async()=>{try{await navigator.share({title:active.title+' · topětka',text:shareText(),url});closeModal()}catch(e){if(e.name!=='AbortError')copyText(url,'Odkaz')}},'share'));
 m.append(link,btn(navigator.share?'Sdílet obrázek':'Zobrazit obrázek','shareLine',sendImage,'image'),btn('Kopírovat jako text','shareLine',()=>copyText(textVersion(),'Text'),'copy'));
 let a=make('a','source','Náhled odkazu');a.href=url;a.target='_blank';a.rel='noopener';m.append(a)
 };
 if(location.pathname.startsWith('/p/'))history.replaceState(null,'','/#p='+location.pathname.slice(3));
+function topicLink(){return location.origin+'/#t='+btoa(String.fromCharCode(...new TextEncoder().encode(active.title.trim()))).replaceAll('/','_').replaceAll('+','-').replaceAll('=','')}
+async function shareTopic(){
+const url=topicLink(),text='Vyplň svou top 5: '+active.title.trim();
+if(navigator.share){try{await navigator.share({title:active.title.trim()+' · topětka',text,url});closeModal();return}catch(e){if(e.name==='AbortError')return}}
+copyText(text+' '+url,'Odkaz')
+}
 function route(){
+if(location.hash.startsWith('#t=')){try{const raw=location.hash.slice(3);if(raw.length>400||!/^[-_a-zA-Z0-9]+$/.test(raw))throw 0;const title=new TextDecoder().decode(Uint8Array.from(atob(raw.replaceAll('_','/').replaceAll('-','+')),x=>x.charCodeAt(0))).trim();if(!title||title.length>56||/[\x00-\x1F]/.test(title))throw 0;begin(last,{title,style:3,format:0,color:0,rank:true});return}catch{goHome();note('Odkaz na téma je neúplný.');return}}
 const chartId=Object.keys(charts).find(n=>location.hash==='#'+normalize(charts[n][0]));
 if(chartId!==undefined){begin(+chartId);showChart();return}
 if(!location.hash.startsWith('#p=')){goHome();return}

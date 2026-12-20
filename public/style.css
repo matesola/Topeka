@@ -20,6 +20,11 @@ header,nav,.row,.paging,#dots,.actions,#colors{display:flex;align-items:center}
 header,.row{justify-content:space-between}
 header{height:clamp(84px,11svh,106px);border-bottom:1.5px solid var(--ink)}
 #brand{gap:14px}
+#modal .platforms{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 14px}
+#modal .platforms .net{height:54px;border:1.5px solid var(--ink);border-radius:15px;font-weight:720;font-size:1.02rem;letter-spacing:-.01em;background:var(--paper);transition:background .16s,color .16s,transform .16s cubic-bezier(.23,1,.32,1)}
+#modal .platforms .net:first-child{background:var(--ink);color:#fff}
+#modal .platforms .net:active{transform:scale(.97)}
+@media(hover:hover) and (pointer:fine){#modal .platforms .net:not(:first-child):hover{background:#ffda42}}
 footer{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:10px 36px;border-top:1.5px solid var(--ink);padding:22px 0 calc(30px + env(safe-area-inset-bottom,0px));font-size:.92rem;line-height:1.4;letter-spacing:-.012em}
 footer div{display:flex;align-items:baseline;gap:12px}
 footer strong{font-size:1.5rem;line-height:1;font-weight:840;letter-spacing:-.036em;font-variation-settings:"ROND" 84}

@@ -2,14 +2,45 @@
   "framework": null,
   "buildCommand": "tar -xzf covers.tar.gz -C public",
   "outputDirectory": "public",
-  "rewrites": [{ "source": "/p/:code", "destination": "/api/p?code=:code" }],
+  "rewrites": [
+    {
+      "source": "/p/:code",
+      "destination": "/api/p?code=:code"
+    },
+    {
+      "source": "/i/:code",
+      "destination": "/api/og?code=:code"
+    },
+    {
+      "source": "/c/:code",
+      "destination": "/api/card?code=:code"
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "Referrer-Policy", "value": "no-referrer" },
-        { "key": "X-Content-Type-Options", "value": "nosniff" }
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        }
       ]
     }
-  ]
+  ],
+  "functions": {
+    "api/og.js": {
+      "includeFiles": "public/**",
+      "memory": 1024,
+      "maxDuration": 15
+    },
+    "api/card.js": {
+      "includeFiles": "public/**",
+      "memory": 1024,
+      "maxDuration": 15
+    }
+  }
 }

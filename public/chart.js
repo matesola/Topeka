@@ -1,9 +1,9 @@
 const charts={
   0:['Filmy','Podle návštěvnosti českých kin. U každého filmu najdeš datum české premiéry.', ['Kinomaniak','https://kinomaniak.cz/nejuspesnejsi-filmy/cesko/2026']],
   5:['Seriály','Prvních 20 podle popularity na IMDb včetně nových řad. Pak 30 nejlépe hodnocených novinek podle Filmtora bez opakování.', ['IMDb','https://m.media-amazon.com/images/G/01/IMDb/pr/pdf/IMDb_BestOf2026_PressRelease_FINAL.pdf'],['Filmtoro','https://filmtoro.cz/filmy/nejlepsi-serialy-2026']],
-  22:['Alba','Souhrn 90 výročních žebříčků hudebních redakcí. Výběr zahrnuje i starší desky, které letos redakce ocenily.', ['Album of the Year','https://www.albumoftheyear.org/list/summary/2026/']],
-  2:['Knihy','Nejprodávanější knihy v knihkupectví Kosmas v roce 2026 včetně starších vydání.', ['Kosmas','https://www.kosmas.cz/bestsellery/2026/1x10/?articleTypeIds=3563%2C3564%2C3565']],
-  19:['Audioknihy','Nejprodávanější audioknihy ke stažení na Kosmasu v roce 2026 včetně starších vydání.', ['Kosmas','https://www.kosmas.cz/bestsellery/2026/1x10/?articleTypeIds=14074']],
+  22:['Alba','Souhrn 90 výročních žebříčků hudebních redakcí. Jen desky vydané v roce 2026.', ['Album of the Year','https://www.albumoftheyear.org/list/summary/2026/']],
+  2:['Knihy','Nejprodávanější knihy na Kosmasu v roce 2026. Jen novinky: první vydání z letoška.', ['Kosmas','https://www.kosmas.cz/bestsellery/2026/1x10/?articleTypeIds=3563%2C3564%2C3565']],
+  19:['Audioknihy','Nejprodávanější audioknihy na Kosmasu v roce 2026. Jen audioknihy vydané letos.', ['Kosmas','https://www.kosmas.cz/bestsellery/2026/1x10/?articleTypeIds=14074']],
   7:['Podcasty','Podle počtu hlasů v anketě Podcast roku 2026 mezi soukromými podcasty.', ['Podcast roku','https://www.podcastroku.cz/']],
   6:['Hry','Placené novinky na Steamu podle odhadovaných tržeb v roce 2026.', ['GameStats','https://gamestats.ai/steam-sales/2026']]
 };

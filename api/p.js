@@ -7,14 +7,14 @@ module.exports=async(req,res)=>{
   let d;
   try{d=JSON.parse(Buffer.from(code.replace(/_/g,'/').replace(/-/g,'+'),'base64').toString('utf8'))}catch{return home()}
   const [n,title,items,author,,,,rank]=Array.isArray(d)?d:[];
-  const ok=s=>typeof s==='string'&&s.length<=64;
+  const ok=s=>typeof s==='string'&&s.length<=64;/* title up to 56 */
   if(!Number.isInteger(n)||n<0||n>22||!ok(title)||!title.trim()||!Array.isArray(items)||items.length!==5||!items.every(ok)||(author&&!ok(author)))return home();
   let html;
   try{const r=await fetch(SITE+'/index.html');if(!r.ok)throw 0;html=await r.text()}catch{return home()}
   const who=author&&author.trim()?author.trim():'Moje pětka';
   const head=esc(who+': '+title.trim()+' 2026');
   const list=esc(items.map((v,i)=>(rank?(i+1)+'. ':'')+v.trim()).join(rank?' · ':' · ')+'. A jaká je tvoje pětka?');
-  const img=SITE+'/og/'+(n===21?'../og.jpg':n+'.jpg');
+  const img=SITE+'/i/'+code;
   const url=SITE+'/p/'+code;
   const swap=(re,val)=>{html=html.replace(re,val)};
   swap(/<title>[^<]*<\/title>/,'<title>'+head+' · topětka</title>');
@@ -24,9 +24,9 @@ module.exports=async(req,res)=>{
   swap(/(<meta name="twitter:title" content=")[^"]*/,'$1'+head);
   swap(/(<meta property="og:description" content=")[^"]*/,'$1'+list);
   swap(/(<meta name="twitter:description" content=")[^"]*/,'$1'+list);
-  swap(/(<meta property="og:image" content=")[^"]*/,'$1'+esc(n===21?SITE+'/og.jpg?v=2':img));
-  swap(/(<meta name="twitter:image" content=")[^"]*/,'$1'+esc(n===21?SITE+'/og.jpg?v=2':img));
-  swap(/(<meta (?:property="og:image:alt"|name="twitter:image:alt") content=")[^"]*/g,'$1'+esc('topětka 2026: '+title.trim()));
+  swap(/(<meta property="og:image" content=")[^"]*/,'$1'+esc(img));
+  swap(/(<meta name="twitter:image" content=")[^"]*/,'$1'+esc(img));
+  swap(/(<meta (?:property="og:image:alt"|name="twitter:image:alt") content=")[^"]*/g,'$1'+esc('Karta s pětkou '+title.trim()+(author&&author.trim()?' od '+author.trim():'')+' a odkaz na topetka.cz'));
   res.setHeader('Content-Type','text/html; charset=utf-8');
   res.setHeader('Cache-Control','public, max-age=0, s-maxage=86400');
   res.end(html);
