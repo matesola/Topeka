@@ -17,8 +17,11 @@ module.exports=async(req,res)=>{
     const bw=x.measureText('topětka').width;
     x.lineWidth=2.5;x.strokeStyle=ink;x.beginPath();x.ellipse(60+bw+52,78,40,20,-0.17,0,Math.PI*2);x.stroke();
     x.font='650 22px Allo';x.textAlign='center';x.fillText('2026',60+bw+52,86);x.textAlign='left';
-    x.font='460 36px Allo';x.fillStyle='#56544d';x.fillText(d.author.trim()?d.author.trim()+' · top 5':'Moje top 5',62,218);
-    x.fillStyle=ink;fit(x,d.title.trim(),'790 Spx Allo',120,560);x.fillText(d.title.trim(),56,330);
+    x.font='460 36px Allo';x.fillStyle='#56544d';x.fillText(d.author.trim()?d.author.trim()+' · top 5':'Moje top 5',62,192);
+    x.fillStyle=ink;
+    const words=d.title.trim().split(/\s+/);let size=120,lines;
+    for(;size>=44;size-=4){x.font='790 '+size+'px Allo';lines=[''];for(const w of words){const t=(lines[lines.length-1]+' '+w).trim();if(x.measureText(t).width<=560||!lines[lines.length-1])lines[lines.length-1]=t;else lines.push(w)}if(lines.length<=3&&lines.every(l=>x.measureText(l).width<=560))break}
+    const lh=size*1.02,top=330-(lines.length-1)*lh/2;lines.forEach((l,k)=>x.fillText(l,56,top+k*lh));
     x.font='460 30px Allo';x.fillStyle='#56544d';x.fillText('Jaká je tvoje?',62,470);
     x.font='780 44px Allo';x.fillStyle=ink;x.fillText('topetka.cz',62,526);
     const ch=574,cw=Math.round(card.width*ch/card.height);
