@@ -2,11 +2,12 @@
 <html lang="cs">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="referrer" content="no-referrer">
 <meta property="og:title" content="topětka · Tvůj rok v pěti">
 <meta property="og:description" content="Co tě v roce 2026 nejvíc bavilo? Vyber téma a pošli svou pětku dál.">
 <meta name="theme-color" content="#faf9f4">
+<meta name="color-scheme" content="light">
 <title>topětka · Tvůj rok v pěti</title>
 <meta name="description" content="Co tě v roce 2026 nejvíc bavilo? Vyber téma, sepiš svou pětku a sdílej ji jako plakát.">
 <link rel="preload" href="fonts/AlloVariable.woff2" as="font" type="font/woff2" crossorigin>
@@ -39,11 +40,11 @@
 <section class="form">
 <div class="row"><button id="back" class="quiet"><i data-icon="home"></i>Úvod</button><button id="change" class="quiet"><i data-icon="grid"></i>Změnit téma</button></div>
 <h2 id="editing">Moje pětka</h2>
-<input id="custom" maxlength="32" aria-label="Název vlastní kategorie" placeholder="Název mojí pětky" hidden>
+<input id="custom" type="text" maxlength="32" aria-label="Název vlastní kategorie" placeholder="Název mojí pětky" autocomplete="off" enterkeyhint="next" hidden>
 <p id="prompt"></p><button id="top50" hidden></button>
 <div id="fields"></div>
 <div class="row"><label><input id="rank" type="checkbox" checked>Zobrazit pořadí</label><span id="progress"></span></div>
-<input id="signature" type="text" placeholder="Podpis nebo @přezdívka (nepovinné)" aria-label="Podpis nebo přezdívka" maxlength="26">
+<input id="signature" type="text" placeholder="Podpis nebo @přezdívka (nepovinné)" aria-label="Podpis nebo přezdívka" maxlength="26" autocomplete="off" autocorrect="off" enterkeyhint="done">
 <div class="row bottomForm"><span id="savedNote" role="status"></span><button class="primary" id="see"><i data-icon="eye"></i>Vzhled a sdílení</button></div>
 </section>
 <section class="work" id="work">

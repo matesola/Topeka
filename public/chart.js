@@ -68,8 +68,7 @@ function chartButton(n){
 }
 function showChart(){
   const n=chartKey(active.n),[name,description,...sources]=charts[n],rows=listIndex[n].slice(0,50);
-  const c=modal(name+' · TOP 50'),dlg=$('#modal');
-  dlg.classList.add('chart');
+  const c=modal(name+' · TOP 50',true);
   const caption=make('p','method',description+' ');
   for(const [label,url] of sources){
     const link=make('a','',label);link.href=url;link.target='_blank';link.rel='noreferrer';caption.append(link,' ')
@@ -77,7 +76,7 @@ function showChart(){
   const filters=make('div','filters'),search=make('input'),list=make('div','ranking'),foot=make('div','chartFoot'),meter=make('span');
   let byDate=false;
   search.type='search';search.placeholder=n===22?'Název nebo interpret…':n===2||n===19?'Název nebo autor…':'Hledat v padesátce…';
-  search.setAttribute('aria-label',search.placeholder);
+  search.setAttribute('aria-label',search.placeholder);search.setAttribute('enterkeyhint','search');search.setAttribute('autocorrect','off');search.autocapitalize='off';search.autocomplete='off';search.spellcheck=false;search.onkeydown=e=>{if(e.key==='Enter')search.blur()};
   filters.append(search);
   if(n===0){
     const sort=btn('Podle premiéry','sort',()=>{byDate=!byDate;sort.setAttribute('aria-pressed',byDate);sort.textContent=byDate?'Podle pořadí':'Podle premiéry';filter()});
