@@ -37,8 +37,8 @@ module.exports=async(req,res)=>{
     x.fillStyle='#faf9f4';x.fillRect(0,0,W,H);
     const accent=d.color===5?'#ffda42':api.palette[d.color],ink='#181714';
     x.fillStyle=accent;x.fillRect(0,H-16,W,16);
-    x.fillStyle=ink;x.font='840 46px Allo';x.fillText('topětka',60,92);
-    const bw=x.measureText('topětka').width;
+    x.fillStyle=ink;x.font='840 46px Allo';let bw=0;
+    for(const [t,a] of [['to',1],['p',.24],['pětka',1]]){x.globalAlpha=a;x.fillText(t,60+bw,92);bw+=x.measureText(t).width}x.globalAlpha=1;
     // Same mark as the site header: the year on a small tilted red tile
     x.save();x.translate(60+bw+40,76);x.rotate(-4*Math.PI/180);x.fillStyle='#ff5435';x.beginPath();x.roundRect(-38,-21,76,42,12);x.fill();
     x.fillStyle='#fff';x.font='720 25px Allo';x.textAlign='center';x.fillText('2026',0,9);x.restore();

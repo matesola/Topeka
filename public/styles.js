@@ -16,6 +16,8 @@ const yearRed=color===2?'#181714':'#ff5435',badge=(x,y,s,rot,bgc=yearRed,fgc='#f
 const rect=(col,x,y,w,z,r=3)=>{c.lineWidth=r;c.strokeStyle=col;c.strokeRect(x,y,w,z)};
 function line(col,x,y,end,size=3,dash=[]){c.save();c.strokeStyle=col;c.setLineDash(dash);c.beginPath();c.moveTo(x,y);c.lineTo(end,y);c.lineWidth=size;c.stroke();c.restore()}
 function circle(col,x,y,r){c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=col;c.fill()}
+// Wordmark with a faint extra p (top + pětka); returns its width
+function mark(x,y,size,face,col,tracking,caps=false){let w=0;for(let [t,a] of [['to',1],['p',caps?.32:.24],['pětka',1]]){if(caps)t=t.toLocaleUpperCase('cs');c.save();c.globalAlpha=a;set(t,x+w,y,999,size,face,col,'left',tracking);c.restore();w+=measure(t,face,size,tracking)}return w}
 function layer(x,y,angle,fn){c.save();c.translate(x,y);c.rotate(angle);fn();c.restore()}
 function measure(v,face,size,tracking){c.font=posterFont(size,face);c.letterSpacing=(size*tracking)+'px';return c.measureText(v).width}
 function set(v,x,y,width,size,face='Heavy',col=black,align='left',tracking=-.03,lines=1){
@@ -40,7 +42,7 @@ if(story)c.translate(0,215);
 if(style===1){
 let head=square?277:355,foot=h-(square?120:156),step=(foot-head-bx)/5;
 line(accent,60,44,1020,5);line(accent,60,54,1020,1.5);
-set('TOPĚTKA',65,96,310,33,'Heavy',accent,'left',.17);
+mark(65,96,33,'Heavy',accent,.17,true);
 set('◆',540,97,46,26,'Book',accent,'center');
 badge(948,104,60,-.05,accent,stock);
 set(title,540,(head+123)/2,924,square?114:152,'Italic',accent,'center',-.045,2);
@@ -65,7 +67,7 @@ c.save();c.beginPath();c.moveTo(x,top);for(let n=0;n<37;n++){let sx=x+n*24;c.lin
 for(let n=37;n>0;n--){let sx=x+n*24;c.lineTo(sx,end);c.lineTo(sx-12,end+12);c.lineTo(sx-24,end)}
 c.closePath();c.fillStyle='#fffcf2';c.shadowColor='#210d0529';c.shadowBlur=22;c.shadowOffsetY=12;c.fill();c.restore();
 let head=square?280:341,foot=h-(square?300:348),step=(foot-head-bx)/5;
-set('topětka',150,top+62,340,65,'Heavy',ink,'left',-.03);badge(842,top+60,62,-.07);
+mark(150,top+62,65,'Heavy',ink,-.03);badge(842,top+60,62,-.07);
 line(ink,151,top+116,929,3,[14,10]);
 set(title.toLocaleUpperCase('cs'),540,(head+top+116)/2,775,square?59:82,'Narrow',ink,'center',.015,2);
 line(ink,151,head,929,4);
@@ -92,7 +94,7 @@ function ripped(x,y,w,z,col,seed){
 c.save();c.beginPath();c.moveTo(x,y);for(let i=0;i<w;i+=7)c.lineTo(x+i,y+Math.sin(i*seed)*3);c.lineTo(x+w,y);c.lineTo(x+w,y+z);
 for(let i=w;i>=0;i-=9)c.lineTo(x+i,y+z+Math.cos(i*seed)*4);c.closePath();c.fillStyle=col;c.fill();c.restore()
 }
-layer(65,67,-.05,()=>{ripped(0,-29,244,67,news,3);set('topětka',15,1,206,55,'Heavy',blackInk,'left',-.06)});
+layer(65,67,-.05,()=>{ripped(0,-29,244,67,news,3);mark(15,1,52,'Heavy',blackInk,-.06)});
 badge(884,square?60:74,58,.06);
 layer(532,head*.66,-.045,()=>{ripped(-480,-head*.21,956,head*.428,dark?news:blackInk,2);set(title.toLocaleUpperCase('cs'),-450,1,897,head*.27,'Narrow',dark?blackInk:news,'left',-.02,2)});
 const P={white:'#fffdf6',news:news,kraft:'#dcc59c',red:'#e4452d',blue:'#2f4fa8',lemon:'#ffe66b',board:'#20382d',cream:'#efe4c6',brown:'#2b2118'};
@@ -270,7 +272,7 @@ if(style===4){
 const head=square?230:278,foot=h-(square?109:136),step=(foot-head-bx)/5;
 fill(dark?'#151519':'#fffdf7',0,-220,1080,H+440);
 fill(palette[color],0,-220,1080,head+217);
-set('topětka',54,58,300,44,'Code',black);badge(54+measure('topětka','Code',44,-.03)+88,60,48,-.06);
+badge(54+mark(54,58,44,'Code',black,-.03)+88,60,48,-.06);
 set(title,50,(head+80)/2,974,square?103:128,'Heavy',black,'left',-.055,2);
 items.forEach((v,i)=>{
 let y=head+step*i,s=step-16,auto=coverArt(data,i),photo=pictures.get(data.photos?.[i])||auto;
